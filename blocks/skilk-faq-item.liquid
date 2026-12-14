@@ -1,0 +1,22 @@
+<details class="skilk-faq__item"{% if block.settings.open %} open{% endif %} {{ block.shopify_attributes }}>
+  <summary class="skilk-faq__q">
+    {{ block.settings.question }}
+    <span class="skilk-faq__ic" aria-hidden="true"></span>
+  </summary>
+  <div class="skilk-faq__a">{{ block.settings.answer }}</div>
+</details>
+
+
+
+{% schema %}
+{
+  "name": "Skilk FAQ item",
+  "tag": null,
+  "settings": [
+    { "type": "text", "id": "question", "label": "Question", "default": "Is this a replacement for my full routine?" },
+    { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Yes — it's your full routine for life on the go. Two steps, one complete reset — no sink required.</p>" },
+    { "type": "checkbox", "id": "open", "label": "Open by default", "default": false }
+  ],
+  "presets": [{ "name": "Skilk FAQ item" }]
+}
+{% endschema %}

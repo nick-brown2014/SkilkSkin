@@ -1,0 +1,115 @@
+       <article
+  class="
+    skilk-product
+    skilk-product--{{ index }}
+  "
+
+>
+          <!-- PRODUCT IMAGE -->
+          <a
+            href="{{ product.url }}"
+            class="skilk-product__image-wrap"
+            aria-label="{{ product.title | escape }}"
+          >
+            <div class="skilk-product__image-stage">
+              {%- if product.featured_image != blank -%}
+                {{
+                  product.featured_image
+                  | image_url: width: 1600
+                  | image_tag:
+                    loading: 'lazy',
+                    widths: '400, 600, 800, 1000, 1200, 1400, 1600',
+                    sizes: '(max-width: 749px) 100vw, 50vw',
+                    class: 'skilk-product__image'
+                }}
+              {%- else -%}
+                {{
+                  'product-1'
+                  | placeholder_svg_tag:
+                    'skilk-product__placeholder'
+                }}
+              {%- endif -%}
+            </div>
+          </a>
+          <!-- PRODUCT INFORMATION -->
+          <div class="skilk-product__info">
+            <!-- GOLD LABEL -->
+            <div class="skilk-product__label">
+              {%- if product.metafields.custom.collection_label != blank -%}
+  {{ product.metafields.custom.collection_label }}
+{%- elsif product.title contains '30-Pack' -%}
+  30-DAY SUPPLY
+{%- elsif product.title contains '7-Pack' -%}
+  7-DAY SUPPLY
+{%- elsif product.title contains 'Bundle' -%}
+  BUNDLE &amp; SAVE
+{%- else -%}
+  THE COMPLETE DUO
+{%- endif -%}
+            </div>
+            <!-- TITLE -->
+            <h2 class="skilk-product__title">
+              <a href="{{ product.url }}">
+                {{ product.title }}
+              </a>
+            </h2>
+            <!-- DESCRIPTION -->
+            <div class="skilk-product__description">
+              {%- if product.metafields.custom.collection_blurb != blank -%}
+                {{ product.metafields.custom.collection_blurb }}
+              {%- else -%}
+                Your skincare essentials, wherever you go.
+              {%- endif -%}
+            </div>
+            <!-- PRICE -->
+            {%- liquid
+              assign bf_now = 'now' | date: '%s' | plus: 0
+              assign bf_active = false
+              if bf_now >= 1795496400 and bf_now <= 1796101199 and product.price_varies == false
+                assign bf_active = true
+                assign bf_sale = product.price | times: 65 | divided_by: 100
+              endif
+            -%}
+            {%- if bf_active -%}
+            <div class="skilk-product__price">
+              <span class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>
+              <s style="text-decoration:line-through;text-decoration-color:#C8102E;text-decoration-thickness:2px;color:#7a7a7a;">{{ product.price | money_with_currency }}</s>
+              <span class="visually-hidden">{{ 'products.product.price.sale_price' | t }}</span>
+              <span style="color:#0A268E;font-weight:600;margin-left:0.6rem;">{{ bf_sale | money_with_currency }}</span>
+            </div>
+              <p class="bf-price-note" style="flex-basis:100%;margin:0.2rem 0 0;font-size:1.2rem;font-weight:400;color:#7a7a7a;letter-spacing:0.02em;">Black Friday price · 35% applied at checkout · Excludes subscriptions</p>
+            {%- else -%}
+            <div class="skilk-product__price">
+              {%- if product.price_varies -%}
+                From {{ product.price_min | money_with_currency }}
+              {%- else -%}
+                {{ product.price | money_with_currency }}
+              {%- endif -%}
+            </div>
+            {%- liquid
+              assign skilk_sub_price = 0
+              assign skilk_variant = product.selected_or_first_available_variant
+              for skilk_alloc in skilk_variant.selling_plan_allocations
+                if skilk_sub_price == 0 or skilk_alloc.price < skilk_sub_price
+                  assign skilk_sub_price = skilk_alloc.price
+                endif
+              endfor
+            -%}
+            {%- endif -%}
+            {%- if bf_active == false and skilk_sub_price > 0 and skilk_sub_price < skilk_variant.price -%}
+              <div class="skilk-product__sub-price">
+                or {{ skilk_sub_price | money }} with Subscribe &amp; Save
+              </div>
+            {%- endif -%}
+            <!-- LINK -->
+            <a
+              href="{{ product.url }}"
+              class="skilk-product__details"
+            >
+              <span>View details</span>
+              <span class="skilk-product__arrow">
+                →
+              </span>
+            </a>
+          </div>
+        </article>

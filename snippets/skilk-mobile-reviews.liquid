@@ -1,0 +1,69 @@
+{% doc %}
+  Judge.me review fixes.
+  - Homepage (all devices): "Write a review / Read all reviews" buttons under the
+    "Customers are saying" carousel. Phones also get carousel arrows.
+  - Product page (phones only): hides the long all-reviews block so the
+    product reviews (with the Write a review button) come straight after
+    "You may also like".
+{% enddoc %}
+{%- assign skilk_reviews_url = '/products/the-complete-duo-7-pack#judgeme_product_reviews' -%}
+<style>
+  .skilk-mobile-reviews-cta {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin: 8px auto 56px;
+    padding: 0 24px;
+    text-align: center;
+  }
+  .skilk-mobile-reviews-cta a {
+    display: block;
+    min-width: 220px;
+    padding: 14px 28px;
+    border: 1px solid #0a268e;
+    border-radius: 4px;
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    text-align: center;
+    transition: opacity 0.2s ease;
+  }
+  .skilk-mobile-reviews-cta a:hover { opacity: 0.85; }
+  .skilk-mobile-reviews-cta__primary { background: #0a268e; color: #fff; }
+  .skilk-mobile-reviews-cta__secondary { background: transparent; color: #0a268e; }
+
+  @media screen and (max-width: 749px) {
+    .jdgm-cards-carousel { --jm-arrows-mobile: flex !important; }
+    .jdgm-cards-carousel .jdgm-content { gap: 4px; }
+    .jdgm-cards-carousel .jdgm-arrow { flex: 0 0 32px; }
+
+    .skilk-mobile-reviews-cta {
+      flex-direction: column;
+      gap: 12px;
+      margin: 4px auto 40px;
+    }
+    .skilk-mobile-reviews-cta a {
+      width: 100%;
+      max-width: 320px;
+      min-width: 0;
+      padding: 14px 20px;
+    }
+
+    .skilk-template-product [id$="__17867025267878acaf"] { display: none !important; }
+  }
+</style>
+{%- if request.page_type == 'index' -%}
+  <div class="skilk-mobile-reviews-cta" id="SkilkMobileReviewsCta">
+    <a class="skilk-mobile-reviews-cta__primary" href="{{ skilk_reviews_url }}">Write a review</a>
+    <a class="skilk-mobile-reviews-cta__secondary" href="{{ skilk_reviews_url }}">Read all reviews</a>
+  </div>
+  <script>
+    (function () {
+      var cta = document.getElementById('SkilkMobileReviewsCta');
+      var section = document.querySelector('[id$="__17936376402c783a60"]');
+      if (cta && section) section.insertAdjacentElement('afterend', cta);
+    })();
+  </script>
+{%- endif -%}

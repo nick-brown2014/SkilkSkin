@@ -1,0 +1,153 @@
+{% render 'skilk-style-settings', section: section, component: 'home-alt-star-divider' %}
+<section
+  id="SkilkStarDivider-{{ section.id }}"
+  class="skilk-star-divider"
+
+>
+  <div class="skilk-star-divider__inner">
+
+    <div class="skilk-star-divider__line"></div>
+
+    <div class="skilk-star-divider__star" aria-hidden="true">
+      <svg
+        viewBox="0 0 100 100"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="
+            M50 0
+            C52 30 70 48 100 50
+            C70 52 52 70 50 100
+            C48 70 30 52 0 50
+            C30 48 48 30 50 0
+            Z
+          "
+          fill="currentColor"
+        />
+      </svg>
+    </div>
+
+    <div class="skilk-star-divider__line"></div>
+
+  </div>
+</section>
+
+
+
+
+
+{% schema %}
+{
+  "name": "SKILK Star Divider",
+  "tag": "section",
+  "class": "skilk-star-divider-section",
+  "settings": [
+
+    {
+      "type": "header",
+      "content": "Divider"
+    },
+
+    {
+      "type": "color",
+      "id": "blue_color",
+      "label": "Line and star color",
+      "default": "#124FD1"
+    },
+{
+  "type": "color",
+  "id": "background_color",
+  "label": "Background color",
+  "default": "#F8F4ED"
+},
+    {
+      "type": "range",
+      "id": "divider_width",
+      "label": "Divider width",
+      "min": 70,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 90
+    },
+
+    {
+      "type": "range",
+      "id": "line_thickness",
+      "label": "Line thickness",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "unit": "px",
+      "default": 4
+    },
+
+    {
+      "type": "range",
+      "id": "star_size",
+      "label": "Star size",
+      "min": 30,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 68
+    },
+
+    {
+      "type": "range",
+      "id": "star_gap",
+      "label": "Space between star and lines",
+      "min": 8,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+
+    {
+      "type": "range",
+      "id": "spacing_top",
+      "label": "Space above divider",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+
+    {
+      "type": "range",
+      "id": "spacing_bottom",
+      "label": "Space below divider",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+
+    {
+      "type": "range",
+      "id": "mobile_spacing",
+      "label": "Mobile space above and below",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    }
+
+  ],
+
+  "presets": [
+    {
+      "name": "SKILK Star Divider"
+    }
+  ]
+}
+{% endschema %}

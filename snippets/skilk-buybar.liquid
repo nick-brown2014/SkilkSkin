@@ -1,0 +1,22 @@
+{% doc %}
+Renders the mobile purchase shortcut for the Complete Duo homepage.
+{% enddoc %}
+{%- if request.page_type == 'index' -%}
+  {%- liquid
+    assign duo = settings.sk_duo_product
+    if duo == blank
+      assign duo = all_products['the-complete-duo-7-pack']
+    endif
+  -%}
+  {%- if duo != blank -%}
+    <skilk-buybar class="skilk-buybar" hidden>
+      <div class="skilk-buybar__product">
+        <span>{{ 'skilk.brand.duo' | t }}</span>
+        {%- assign duo_price = duo.price | money -%}
+        <small>{{ 'skilk.packs.from' | t: price: duo_price }}</small>
+      </div>
+      <a class="skilk-btn skilk-btn--cobalt" href="#choose">{{ 'skilk.brand.choose' | t }}</a>
+    </skilk-buybar>
+  {%- endif -%}
+{%- endif -%}
+{% render 'skilk-mobile-reviews' %}

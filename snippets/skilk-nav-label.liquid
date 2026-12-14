@@ -1,0 +1,9 @@
+{% doc %}
+Labels the single-product shopping destination while preserving other menu labels.
+@param {object} link - Existing merchant-configured menu link.
+{%- enddoc -%}
+{%- if link.url contains '/collections/all' -%}
+  {{- 'skilk.brand.shop' | t -}}
+{%- else -%}
+  {{- link.title | escape -}}
+{%- endif -%}

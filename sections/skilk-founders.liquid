@@ -1,0 +1,284 @@
+{% render 'skilk-style-settings', section: section, component: 'home-alt-founders' %}
+<section
+  id="SkilkFounders-{{ section.id }}"
+  class="skilk-founders"
+
+>
+  <div class="skilk-founders__inner">
+
+    <div class="skilk-founders__media">
+
+      <div class="skilk-founders__image-glow"></div>
+
+      {% if section.settings.image != blank %}
+        {{
+          section.settings.image
+          | image_url: width: 1600
+          | image_tag:
+            class: 'skilk-founders__image',
+            loading: 'lazy',
+            widths: '500, 700, 900, 1200, 1600',
+            sizes: '(max-width: 850px) 92vw, 46vw',
+            alt: section.settings.image_alt
+        }}
+      {% else %}
+        <div class="skilk-founders__placeholder">
+          Choose a founders image
+        </div>
+      {% endif %}
+
+    </div>
+
+
+    <div class="skilk-founders__content">
+
+      {% if section.settings.eyebrow != blank %}
+        <div class="skilk-founders__eyebrow">
+          {{ section.settings.eyebrow }}
+        </div>
+      {% endif %}
+
+      <div class="skilk-founders__divider"></div>
+
+      {% if section.settings.heading != blank %}
+        <h2 class="skilk-founders__heading">
+          {{ section.settings.heading }}
+        </h2>
+      {% endif %}
+
+      {% if section.settings.names != blank %}
+        <div class="skilk-founders__names">
+          {{ section.settings.names }}
+        </div>
+      {% endif %}
+
+      {% if section.settings.subline != blank %}
+        <div class="skilk-founders__subline">
+          {{ section.settings.subline }}
+        </div>
+      {% endif %}
+
+      {% if section.settings.text != blank %}
+        <div class="skilk-founders__text">
+          {{ section.settings.text }}
+        </div>
+      {% endif %}
+
+      {% if section.settings.button_label != blank %}
+        <a
+          class="skilk-founders__button"
+          href="{{ section.settings.button_link }}"
+        >
+          <span>{{ section.settings.button_label }}</span>
+          <span class="skilk-founders__arrow">→</span>
+        </a>
+      {% endif %}
+
+      {% if section.settings.show_watermark %}
+        <div class="skilk-founders__watermark">
+          {{ section.settings.watermark_text }}
+        </div>
+      {% endif %}
+
+    </div>
+
+  </div>
+  <div class="skilk-founders__bottom-divider" aria-hidden="true">
+  <span class="skilk-founders__divider-line"></span>
+
+  <span class="skilk-founders__divider-star">✦</span>
+
+  <span class="skilk-founders__divider-line"></span>
+</div>
+</section>
+
+
+
+
+
+<script>
+(function () {
+
+  const section =
+    document.getElementById(
+      'SkilkFounders-{{ section.id }}'
+    );
+
+  if (!section) return;
+
+
+  function initSkilkFounders() {
+
+    if (
+      section.dataset.foundersInitialized === 'true'
+    ) {
+      return;
+    }
+
+    section.dataset.foundersInitialized = 'true';
+
+
+    const observer =
+      new IntersectionObserver(
+        function (entries) {
+
+          entries.forEach(function (entry) {
+
+            if (entry.isIntersecting) {
+
+              section.classList.add(
+                'is-visible'
+              );
+
+              observer.unobserve(section);
+
+            }
+
+          });
+
+        },
+        {
+          threshold: 0.22
+        }
+      );
+
+
+    observer.observe(section);
+
+  }
+
+
+  initSkilkFounders();
+
+
+  document.addEventListener(
+    'shopify:section:load',
+    function (event) {
+
+      if (
+        event.target &&
+        (
+          event.target === section ||
+          event.target.contains(section)
+        )
+      ) {
+
+        section.dataset.foundersInitialized = '';
+
+        section.classList.remove(
+          'is-visible'
+        );
+
+        initSkilkFounders();
+
+      }
+
+    }
+  );
+
+})();
+</script>
+
+
+{% schema %}
+{
+  "name": "SKILK Founders",
+  "tag": "section",
+  "class": "skilk-founders-section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Founders image"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image alt text",
+      "default": "Jordan and Blake Skilken, founders of SKILK"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "The sisters behind SKILK"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Built by sisters. Shaped by sport."
+    },
+    {
+      "type": "text",
+      "id": "names",
+      "label": "Names",
+      "default": "Jordan & Blake Skilken"
+    },
+    {
+      "type": "text",
+      "id": "subline",
+      "label": "Subline",
+      "default": "Former D1 Athletes / Founders"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Story text",
+      "default": "<p>SKILK was born from our shared belief that skincare should perform with the same standards we lived by in sport — intentional, consistent, and results-driven.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Our Story"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_watermark",
+      "label": "Show large watermark text",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "watermark_text",
+      "label": "Watermark text",
+      "default": "SISTERS"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#F7F3EA"
+    },
+    {
+      "type": "color",
+      "id": "blue_color",
+      "label": "Royal blue",
+      "default": "#0C43C7"
+    },
+    {
+      "type": "color",
+      "id": "gold_color",
+      "label": "Gold",
+      "default": "#B98A34"
+    },
+    {
+      "type": "color",
+      "id": "body_color",
+      "label": "Body text",
+      "default": "#16336F"
+    }
+  ],
+  "presets": [
+    {
+      "name": "SKILK Founders"
+    }
+  ]
+}
+{% endschema %}

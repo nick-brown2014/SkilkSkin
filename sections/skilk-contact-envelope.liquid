@@ -1,0 +1,377 @@
+{% render 'skilk-style-settings', section: section, component: 'home-contact-envelope' %}
+
+
+
+
+{% if section.settings.calm_style %}
+<section class="skilk-event">
+  <div class="skilk-event__inner">
+    <div><span class="skilk-eyebrow">{{ section.settings.eyebrow }}</span>
+      <h2>{{ section.settings.heading }}</h2><div class="skilk-event__copy">{{ section.settings.body }}</div></div>
+    {% if section.settings.button_text != blank %}<a class="skilk-btn skilk-btn--light" href="{{ section.settings.button_link }}">{{ section.settings.button_text }} →</a>{% endif %}
+  </div>
+</section>
+{% else %}
+<section id="skilk-envelope-{{ section.id }}" class="skilk-envelope">
+
+  <div class="skilk-envelope__inner">
+
+
+    {% if section.settings.eyebrow != blank %}
+
+      <div class="skilk-envelope__eyebrow">
+
+        <span class="skilk-envelope__star">
+          ✦
+        </span>
+
+        {{ section.settings.eyebrow }}
+
+        <span class="skilk-envelope__star">
+          ✦
+        </span>
+
+      </div>
+
+    {% endif %}
+
+
+
+    <div class="skilk-envelope">
+
+
+      <svg
+        class="skilk-envelope__lines"
+        viewBox="0 0 1000 560"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+
+        <!-- TOP FLAP -->
+
+        <path
+          d="
+            M 0 0
+            L 500 330
+            L 1000 0
+          "
+        />
+
+
+        <!-- LOWER LEFT FOLD -->
+
+        <path
+          d="
+            M 0 560
+            L 365 315
+          "
+        />
+
+
+        <!-- LOWER RIGHT FOLD -->
+
+        <path
+          d="
+            M 1000 560
+            L 635 315
+          "
+        />
+
+      </svg>
+
+
+
+      <div class="skilk-envelope__content">
+
+
+        {% if section.settings.heading != blank %}
+
+          <h2 class="skilk-envelope__title">
+
+            {{ section.settings.heading }}
+
+          </h2>
+
+        {% endif %}
+
+
+
+        <div
+          class="skilk-envelope__ornament"
+          aria-hidden="true"
+        >
+
+          <span class="skilk-envelope__diamond">
+
+            ✦
+
+          </span>
+
+        </div>
+
+
+
+        {% if section.settings.body != blank %}
+
+          <div class="skilk-envelope__text">
+
+            {{ section.settings.body }}
+
+          </div>
+
+        {% endif %}
+
+
+
+        {% if section.settings.button_text != blank %}
+
+          <a
+            class="skilk-envelope__button"
+
+            {% if section.settings.button_link != blank %}
+
+              href="{{ section.settings.button_link }}"
+
+            {% else %}
+
+              role="link"
+
+              aria-disabled="true"
+
+            {% endif %}
+          >
+
+            <span>
+
+              {{ section.settings.button_text }}
+
+            </span>
+
+
+            <span class="skilk-envelope__arrow">
+
+              →
+
+            </span>
+
+          </a>
+
+        {% endif %}
+
+
+      </div>
+
+
+    </div>
+
+
+  </div>
+
+
+</section>
+
+
+
+{% endif %}
+
+{% schema %}
+
+{
+  "name": "SKILK Contact Envelope",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "calm_style",
+      "label": "Use editorial layout",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Top text",
+      "default": "LET’S WORK TOGETHER"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Want SKILK at your next event?"
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "Description",
+      "default": "<p>Gift bags, wellness events, weddings, hotels, gyms, you name it!</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "CONTACT US"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Section background color",
+      "default": "#F5F0E8"
+    },
+    {
+      "type": "color",
+      "id": "envelope_bg",
+      "label": "Envelope color",
+      "default": "#F7F2EA"
+    },
+    {
+      "type": "color",
+      "id": "blue_color",
+      "label": "Blue accent",
+      "default": "#064BC4"
+    },
+    {
+      "type": "color",
+      "id": "gold_color",
+      "label": "Gold accent",
+      "default": "#BE8B3B"
+    },
+    {
+      "type": "color",
+      "id": "body_color",
+      "label": "Body text color",
+      "default": "#24334A"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "title_font",
+      "label": "Heading font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Heading size",
+      "min": 32,
+      "max": 90,
+      "step": 2,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "mobile_title_size",
+      "label": "Mobile heading size",
+      "min": 26,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 42
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_size",
+      "label": "Top text size",
+      "min": 10,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Description size",
+      "min": 16,
+      "max": 34,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "mobile_body_size",
+      "label": "Mobile description size",
+      "min": 16,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "button_size",
+      "label": "Button text size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Envelope width",
+      "min": 800,
+      "max": 1600,
+      "step": 50,
+      "unit": "px",
+      "default": 1300
+    },
+    {
+      "type": "range",
+      "id": "envelope_height",
+      "label": "Envelope height",
+      "min": 400,
+      "max": 800,
+      "step": 20,
+      "unit": "px",
+      "default": 560
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 20,
+      "max": 160,
+      "step": 10,
+      "unit": "px",
+      "default": 70
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 20,
+      "max": 160,
+      "step": 10,
+      "unit": "px",
+      "default": 70
+    }
+  ],
+  "presets": [
+    {
+      "name": "SKILK Contact Envelope"
+    }
+  ]
+}
+
+{% endschema %}

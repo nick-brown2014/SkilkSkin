@@ -1,0 +1,9 @@
+{% doc %}
+Keeps shopping navigation focused on the Complete Duo's pack choices.
+@param {string} url - Existing merchant-configured navigation URL.
+{%- enddoc -%}
+{%- if url contains '/collections/all' -%}
+  {{- routes.root_url -}}#choose
+{%- else -%}
+  {{- url -}}
+{%- endif -%}

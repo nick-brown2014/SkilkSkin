@@ -1,0 +1,213 @@
+{% render 'skilk-style-settings', section: section, component: 'home-alt-made-in-korea' %}
+<section
+  id="SkilkKorea-{{ section.id }}"
+  class="skilk-korea"
+
+>
+  <div class="skilk-korea__inner">
+
+    <div class="skilk-korea__content">
+
+      {% if section.settings.eyebrow != blank %}
+        <div class="skilk-korea__eyebrow">
+          {{ section.settings.eyebrow }}
+        </div>
+      {% endif %}
+
+      {% if section.settings.heading != blank %}
+        <h2 class="skilk-korea__heading">
+          {{ section.settings.heading }}
+        </h2>
+      {% endif %}
+
+      <div class="skilk-korea__divider"></div>
+
+      {% if section.settings.text != blank %}
+        <div class="skilk-korea__text">
+          {{ section.settings.text }}
+        </div>
+      {% endif %}
+
+      {% if section.settings.button_label != blank %}
+        <a
+          href="{{ section.settings.button_link }}"
+          class="skilk-korea__button"
+        >
+          <span>{{ section.settings.button_label }}</span>
+          <span class="skilk-korea__arrow">→</span>
+        </a>
+      {% endif %}
+
+    </div>
+
+    <div class="skilk-korea__visual">
+
+      <div class="skilk-korea__glow"></div>
+
+      <img
+        class="skilk-korea__globe"
+        src="https://cdn.shopify.com/s/files/1/0583/5813/6895/files/globeimage.png?v=1786648683"
+        alt="Globe highlighting South Korea"
+        width="900"
+        height="900"
+        loading="lazy"
+      >
+
+    </div>
+
+  </div>
+</section>
+
+
+
+<script>
+(function () {
+
+  const section =
+    document.getElementById(
+      'SkilkKorea-{{ section.id }}'
+    );
+
+  if (!section) return;
+
+
+  function initSkilkKorea() {
+
+    if (
+      section.dataset.koreaInitialized === 'true'
+    ) {
+      return;
+    }
+
+    section.dataset.koreaInitialized = 'true';
+
+
+    const observer =
+      new IntersectionObserver(
+        function (entries) {
+
+          entries.forEach(function (entry) {
+
+            if (entry.isIntersecting) {
+
+              section.classList.add(
+                'is-visible'
+              );
+
+              observer.unobserve(section);
+
+            }
+
+          });
+
+        },
+        {
+          threshold: 0.22
+        }
+      );
+
+
+    observer.observe(section);
+
+  }
+
+
+  initSkilkKorea();
+
+
+  document.addEventListener(
+    'shopify:section:load',
+    function (event) {
+
+      if (
+        event.target &&
+        (
+          event.target === section ||
+          event.target.contains(section)
+        )
+      ) {
+
+        section.dataset.koreaInitialized = '';
+
+        section.classList.remove(
+          'is-visible'
+        );
+
+        initSkilkKorea();
+
+      }
+
+    }
+  );
+
+})();
+</script>
+
+
+{% schema %}
+{
+  "name": "SKILK Made in Korea",
+  "tag": "section",
+  "class": "skilk-made-in-korea-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Made with purpose"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Made in Korea, the Gold Standard in Skincare."
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Discover why we chose Korea — where innovation, science, and care come together.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Learn More: Why Korean"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Cream background",
+     "default": "#F8F5EF"
+    },
+    {
+      "type": "color",
+      "id": "blue_color",
+      "label": "Royal blue",
+      "default": "#0C43C7"
+    },
+    {
+      "type": "color",
+      "id": "gold_color",
+      "label": "Gold",
+      "default": "#B98A34"
+    },
+    {
+      "type": "color",
+      "id": "body_color",
+      "label": "Body text",
+      "default": "#12306E"
+    }
+  ],
+  "presets": [
+    {
+      "name": "SKILK Made in Korea"
+    }
+  ]
+}
+{% endschema %}

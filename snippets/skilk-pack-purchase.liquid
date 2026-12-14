@@ -1,0 +1,95 @@
+{% doc %}
+  Renders a pack purchase form with the selected variant's available selling plans.
+  @param {product} product - Merchant-selected product.
+  @param {variant} variant - Selected or first available variant.
+  @param {block} block - Theme block with pack settings.
+  @param {string} pack_name - Display name for the pack.
+{% enddoc %}
+{%- liquid
+  assign purchase_id = 'SkilkPackPurchase-' | append: section.id | append: '-' | append: block.id
+  assign allocations = variant.selling_plan_allocations
+  assign show_plans = block.settings.show_subscription
+  if product.requires_selling_plan
+    assign show_plans = true
+  endif
+  assign can_purchase = false
+  assign has_plans = false
+  if show_plans and allocations.size > 0
+    assign has_plans = true
+    assign lowest_plan_price = allocations.first.price
+    for allocation in allocations
+      if allocation.price < lowest_plan_price
+        assign lowest_plan_price = allocation.price
+      endif
+    endfor
+    assign lowest_plan_money = lowest_plan_price | money
+    assign max_saving_percent = 0
+    if variant.price > lowest_plan_price and variant.price > 0
+      assign max_saving_percent = variant.price | minus: lowest_plan_price | times: 100.0 | divided_by: variant.price | round
+    endif
+  endif
+-%}
+{%- if variant.available -%}
+  {%- unless product.requires_selling_plan -%}{%- assign can_purchase = true -%}{%- endunless -%}
+  {%- if has_plans -%}{%- assign can_purchase = true -%}{%- endif -%}
+{%- endif -%}
+{%- if can_purchase -%}
+  <skilk-pack-purchase class="skilk-pack-purchase" data-requires-plan="{{ product.requires_selling_plan }}">
+    <product-form>
+      <div class="product-form__error-message-wrapper" role="alert" hidden>
+        <span class="product-form__error-message"></span>
+      </div>
+      {%- form 'product', product, id: purchase_id, class: 'skilk-pack-purchase__form' -%}
+        <input type="hidden" name="id" value="{{ variant.id }}">
+        {%- if has_plans -%}
+          <fieldset class="skilk-pack-purchase__choices" data-purchase-choices>
+            <legend>{{ 'skilk.pack_purchase.purchase_options' | t }}</legend>
+            {%- unless product.requires_selling_plan -%}
+              <label class="skilk-pack-purchase__choice" data-purchase-choice hidden>
+                <input type="radio" name="purchase_choice_{{ block.id }}" value="one_time" checked>
+                <span>{{ 'skilk.pack_purchase.one_time' | t }}</span>
+              </label>
+            {%- endunless -%}
+            <div class="skilk-pack-purchase__subscription">
+              <label class="skilk-pack-purchase__choice" data-purchase-choice hidden>
+                <input type="radio" name="purchase_choice_{{ block.id }}" value="subscription" aria-describedby="{{ purchase_id }}-summary"{% if product.requires_selling_plan %} checked{% endif %}>
+                <span>{{ 'skilk.pack_purchase.subscribe' | t }}</span>
+              </label>
+              <div class="skilk-pack-purchase__frequency" data-frequency>
+                <label class="visually-hidden" for="{{ purchase_id }}-plan">{{ 'skilk.pack_purchase.frequency' | t }}</label>
+                <select id="{{ purchase_id }}-plan" name="selling_plan" data-plan-select>
+                  {%- unless product.requires_selling_plan -%}
+                    {%- assign bf_now = 'now' | date: '%s' | plus: 0 -%}{%- assign bf_one_time = variant.price -%}{%- if bf_now >= 1795496400 and bf_now <= 1796101199 -%}{%- assign bf_one_time = variant.price | times: 65 | divided_by: 100 -%}{%- endif -%}
+                    {%- assign one_time_price = bf_one_time | money -%}
+                    {%- capture one_time_unit -%}{%- if block.settings.routines > 0 -%}{%- assign unit_money = bf_one_time | times: 1.0 | divided_by: block.settings.routines | round | money -%}{{ 'skilk.packs.per_routine' | t: price: unit_money }}{%- endif -%}{%- endcapture -%}
+                    <option value="" data-price="{{ one_time_price | escape }}" data-unit="{{ one_time_unit | strip | escape }}">{{ 'skilk.pack_purchase.one_time' | t }}</option>
+                  {%- endunless -%}
+                  {%- for allocation in allocations -%}
+                    {%- assign plan_price = allocation.price | money -%}
+                    {%- capture plan_unit -%}{%- if block.settings.routines > 0 -%}{%- assign unit_money = allocation.price | times: 1.0 | divided_by: block.settings.routines | round | money -%}{{ 'skilk.packs.per_routine' | t: price: unit_money }}{%- endif -%}{%- endcapture -%}
+                    {%- capture plan_label -%}
+                      {%- for plan_option in allocation.selling_plan.options -%}
+                        {%- unless plan_option.value == blank -%}
+                          {%- unless forloop.first -%} · {% endunless -%}{{ plan_option.value }}
+                        {%- endunless -%}
+                      {%- endfor -%}
+                    {%- endcapture -%}
+                    <option value="{{ allocation.selling_plan.id }}" data-price="{{ plan_price | escape }}" data-unit="{{ plan_unit | strip | escape }}">{{ plan_label | strip | default: allocation.selling_plan.name | replace_first: 'Deliver every', 'Every' | escape }}</option>
+                  {%- endfor -%}
+                </select>
+              </div>
+              <span class="skilk-pack-purchase__summary" id="{{ purchase_id }}-summary" data-purchase-choice hidden>{{ 'skilk.pack_purchase.subscription_from' | t: price: lowest_plan_money }}{% if max_saving_percent > 0 %} · {{ 'skilk.pack_purchase.save_up_to' | t: percent: max_saving_percent }}{% endif %}</span>
+            </div>
+          </fieldset>
+        {%- endif -%}
+        <button type="submit" class="skilk-btn skilk-btn--{% if block.settings.featured %}cobalt{% else %}light{% endif %} skilk-pk__shop">
+          <span>{{ 'skilk.pack_purchase.add_to_cart' | t: pack: pack_name }}</span>
+          {%- render 'loading-spinner' -%}
+        </button>
+      {%- endform -%}
+    </product-form>
+    <a class="skilk-pack-purchase__details skilk-pk__details" href="{{ product.url }}" aria-label="{{ 'skilk.pack_purchase.product_details' | t | escape }}: {{ pack_name | escape }}">{{ 'skilk.pack_purchase.product_details' | t }}</a>
+  </skilk-pack-purchase>
+{%- else -%}
+  <a class="skilk-btn skilk-btn--{% if block.settings.featured %}cobalt{% else %}light{% endif %} skilk-pk__shop skilk-pk__details" href="{{ product.url }}" aria-label="{{ 'skilk.pack_purchase.product_details' | t | escape }}: {{ pack_name | escape }}">{{ 'skilk.pack_purchase.product_details' | t }}</a>
+{%- endif -%}

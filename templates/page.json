@@ -1,0 +1,110 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "disabled": true,
+      "settings": {
+        "padding_top": 24,
+        "padding_bottom": 12
+      }
+    },
+    "blocks_frjqp4": {
+      "type": "_blocks",
+      "blocks": {
+        "ai_gen_block_64885ae_aAdeqK": {
+          "type": "ai_gen_block_64885ae",
+          "settings": {
+            "title": "Skincare that keeps up with your life",
+            "title_size": 32,
+            "title_alignment": "left",
+            "title_color": "#000000",
+            "title_spacing": 24,
+            "image_1": "shopify://shop_images/3N5A5002.jpg",
+            "image_2": "shopify://shop_images/3N5A5742.jpg",
+            "image_3": "shopify://shop_images/IMG_8069.jpg",
+            "aspect_ratio": "1 / 1",
+            "gap": 8,
+            "border_radius": 0,
+            "desktop_width_percent": 100,
+            "columns_mobile": "1"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_64885ae_aAdeqK"
+      ],
+      "name": "Three photos",
+      "settings": {}
+    },
+    "multicolumn_GYreCT": {
+      "type": "multicolumn",
+      "blocks": {
+        "column_8XxdQ7": {
+          "type": "column",
+          "settings": {
+            "title": "Other Brands",
+            "text": "<ul><li>Multiple Bottles</li><li>Time Consuming</li><li>Not Travel Friendly</li><li>Hard to Stay Consistent</li><li>Requires a Sink</li></ul>",
+            "link_label": "",
+            "link": ""
+          }
+        },
+        "column_xiHC6z": {
+          "type": "column",
+          "settings": {
+            "title": "Skilk Skin",
+            "text": "<ul><li>Full Skincare Routine</li><li>Designed for busy lifestyles</li><li>Made for everyday use</li><li>Travel friendly & on-the-go</li><li>Use anywhere, anytime</li></ul>",
+            "link_label": "",
+            "link": ""
+          }
+        },
+        "column_N8Vr8R": {
+          "type": "column",
+          "settings": {
+            "image": "shopify://shop_images/IMG_1335.jpg",
+            "title": "",
+            "text": "",
+            "link_label": "",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "column_8XxdQ7",
+        "column_xiHC6z",
+        "column_N8Vr8R"
+      ],
+      "name": "t:sections.multicolumn.presets.name",
+      "settings": {
+        "title": "The SKILK Difference",
+        "heading_size": "h1",
+        "image_width": "full",
+        "image_ratio": "adapt",
+        "columns_desktop": 3,
+        "column_alignment": "left",
+        "background_style": "primary",
+        "button_label": "Button label",
+        "button_link": "",
+        "color_scheme": "",
+        "columns_mobile": "1",
+        "swipe_on_mobile": false,
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    }
+  },
+  "order": [
+    "main",
+    "blocks_frjqp4",
+    "multicolumn_GYreCT"
+  ]
+}

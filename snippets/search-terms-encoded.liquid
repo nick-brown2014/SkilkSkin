@@ -1,0 +1,15 @@
+{%- comment -%}
+  URL-encode Shopify search terms, which can already contain HTML entities.
+  Decode the encoded ampersand last so literal entity text keeps one level
+  of escaping. Keep this workaround shared by search and facet reset links.
+  https://community.shopify.dev/t/search-terms-returns-html-encoded-entities-breaking-url-encode/34984
+  Accepts: terms (String).
+{%- endcomment -%}
+{{- terms
+  | url_encode
+  | replace: '%26lt%3B', '%3C'
+  | replace: '%26gt%3B', '%3E'
+  | replace: '%26quot%3B', '%22'
+  | replace: '%26%2339%3B', '%27'
+  | replace: '%26amp%3B', '%26'
+-}}

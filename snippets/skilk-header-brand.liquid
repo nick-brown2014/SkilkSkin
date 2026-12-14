@@ -1,0 +1,16 @@
+{% doc %}
+  Shared header branding with a merchant-selectable image or wordmark.
+  @param {section} section - The header section.
+{% enddoc %}
+{%- assign brand_style = section.settings.brand_style | default: 'wordmark' -%}
+<a href="{{ routes.root_url }}" class="header__heading-link skilk-header-brand skilk-header-brand--{{ brand_style }} link link--text focus-inset" aria-label="{{ shop.name | escape }}">
+  {%- if brand_style != 'wordmark' and settings.logo != blank -%}
+    <span class="header__heading-logo-wrapper">
+      {%- assign logo_height = settings.logo_width | divided_by: settings.logo.aspect_ratio -%}
+      {{ settings.logo | image_url: width: 400 | image_tag: class: 'header__heading-logo motion-reduce', widths: '80,160,240,400', height: logo_height, width: settings.logo_width, alt: shop.name, preload: true }}
+    </span>
+  {%- endif -%}
+  {%- if brand_style != 'image' or settings.logo == blank -%}
+    <span class="skilk-header-brand__wordmark">{{ section.settings.wordmark | default: shop.name | escape }}</span>
+  {%- endif -%}
+</a>

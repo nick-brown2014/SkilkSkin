@@ -1,0 +1,1411 @@
+{% render 'skilk-style-settings', section: section, component: 'home-alt-scroll-hero' %}
+{% assign skilk_first_frame = section.settings.frame_31 %}
+{%- comment -%} Speed fix (Oct 17): size images for the device and skip downloads on the hidden version {%- endcomment -%}
+{%- if section.settings.device_visibility == 'mobile' -%}{%- assign skilk_hero_w = 1200 -%}{%- else -%}{%- assign skilk_hero_w = 2400 -%}{%- endif -%}
+{%- capture skilk_hide_source -%}{%- if section.settings.device_visibility == 'mobile' -%}<source media="(min-width: 750px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">{%- elsif section.settings.device_visibility == 'desktop' -%}<source media="(max-width: 749px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">{%- endif -%}{%- endcapture -%}
+<div
+  id="SkilkScrollHero-{{ section.id }}"
+class="skilk-scroll-hero skilk-device-{{ section.settings.device_visibility }}"
+>
+
+  <div class="skilk-scroll-hero__sticky">
+
+    <div class="skilk-scroll-hero__visual">
+
+      <picture>{{ skilk_hide_source }}<img
+  class="skilk-scroll-hero__mobile-fill"
+  alt=""
+  width="1200"
+  height="1200"
+  aria-hidden="true"
+  {% if skilk_first_frame != blank %}
+    src="{{ skilk_first_frame | image_url: width: skilk_hero_w }}"
+  {% endif %}
+></picture>
+
+<picture>{{ skilk_hide_source }}<img
+  class="skilk-scroll-hero__frame-image"
+  alt=""
+  width="{{ skilk_first_frame.width | default: 1200 }}"
+  height="{{ skilk_first_frame.height | default: 1200 }}"
+  loading="eager"
+  fetchpriority="high"
+  {% if skilk_first_frame != blank %}
+    src="{{ skilk_first_frame | image_url: width: skilk_hero_w }}"
+  {% endif %}
+></picture>
+
+    </div>
+
+
+    <div class="skilk-scroll-hero__text-layer">
+
+      {% for block in section.blocks %}
+
+        {% if block.type == 'frame_text' %}
+
+          <div
+            class="
+              skilk-frame-text skilk-alt-block-{{ block.id }}
+              skilk-frame-text--{{ block.settings.position }}
+              skilk-font--{{ block.settings.font_style }}
+              {% if block.settings.text_glow %}
+                has-text-glow
+              {% endif %}
+              {% if block.settings.bullet_style == 'star' %}
+                has-star-bullets
+              {% endif %}
+            "
+            data-start-frame="{{ block.settings.start_frame }}"
+            data-end-frame="{{ block.settings.end_frame }}"
+            data-fade-frames="{{ block.settings.fade_frames }}"
+
+            {{ block.shopify_attributes }}
+          >
+
+            <div class="skilk-frame-text__panel">
+
+              {% if block.settings.heading != blank %}
+                <div class="skilk-frame-text__heading">
+                  {{ block.settings.heading }}
+                </div>
+              {% endif %}
+
+              {% if block.settings.body != blank %}
+                <div class="skilk-frame-text__body">
+                  {{ block.settings.body }}
+                </div>
+              {% endif %}
+
+            </div>
+
+          </div>
+
+
+        {% elsif block.type == 'frame_buttons' %}
+
+          <div
+            class="skilk-frame-text skilk-frame-buttons skilk-alt-block-{{ block.id }}"
+            data-start-frame="{{ block.settings.start_frame }}"
+            data-end-frame="{{ block.settings.end_frame }}"
+            data-fade-frames="{{ block.settings.fade_frames }}"
+
+            {{ block.shopify_attributes }}
+          >
+
+            {% if block.settings.shop_label != blank %}
+
+              <a
+                href="{{ block.settings.shop_link }}"
+                class="skilk-action-button"
+              >
+
+                <span class="skilk-action-button__icon">
+                  <svg viewBox="0 0 48 48">
+                    <path d="M14 17h20l2 23H12l2-23Z" />
+                    <path d="M18 18v-5a6 6 0 0 1 12 0v5" />
+                  </svg>
+                </span>
+
+                <span class="skilk-action-button__label">
+                  {{ block.settings.shop_label }}
+                </span>
+
+              </a>
+
+            {% endif %}
+
+
+            {% if block.settings.ingredients_label != blank %}
+
+              <a
+               href="/products/the-complete-duo#key-ingredients"
+                class="skilk-action-button"
+              >
+
+                <span class="skilk-action-button__icon">
+                  <svg viewBox="0 0 48 48">
+                    <circle cx="31" cy="17" r="8" />
+                    <path d="M25 23 10 38" />
+                    <path d="M14 34h6v-6" />
+                  </svg>
+                </span>
+
+                <span class="skilk-action-button__label">
+                  {{ block.settings.ingredients_label }}
+                </span>
+
+              </a>
+
+            {% endif %}
+
+          </div>
+
+        {% endif %}
+
+      {% endfor %}
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+
+
+<script>
+
+(function () {
+
+  const sectionId =
+    'SkilkScrollHero-{{ section.id }}';
+
+
+  function initSkilkScrollHero() {
+    return;
+
+    const section =
+      document.getElementById(sectionId);
+
+
+    if (!section) {
+      return;
+    }
+
+
+    if (section._skilkCleanup) {
+      section._skilkCleanup();
+    }
+
+
+    const stage =
+      section.querySelector(
+        '.skilk-scroll-hero__sticky'
+      );
+
+
+    const frameImage =
+      section.querySelector(
+        '.skilk-scroll-hero__frame-image'
+      );
+
+
+    const mobileFill =
+      section.querySelector(
+        '.skilk-scroll-hero__mobile-fill'
+      );
+
+
+    const textBlocks =
+      Array.from(
+        section.querySelectorAll(
+          '.skilk-frame-text'
+        )
+      );
+
+
+    if (
+      !stage ||
+      !frameImage ||
+      !mobileFill
+    ) {
+      return;
+    }
+
+
+    /* =====================================================
+       FRAMES
+       ===================================================== */
+
+    const frames = [
+
+      {% for i in (1..35) %}
+
+        {% assign frame_key =
+          'frame_' | append: i
+        %}
+
+        {% assign frame =
+          section.settings[frame_key]
+        %}
+
+        {% if frame != blank %}
+
+          {
+            src:
+              {{ frame
+                | image_url: width: skilk_hero_w
+                | json
+              }}
+          },
+
+        {% endif %}
+
+      {% endfor %}
+
+    ];
+
+
+    if (!frames.length) {
+      return;
+    }
+
+    /* Speed fix: don't download frames for the version hidden on this device */
+    if (window.getComputedStyle(section).display === 'none') {
+      return;
+    }
+
+
+    /* =====================================================
+       PRELOAD
+       ===================================================== */
+
+    const preloaded =
+      frames.map(
+        function (frame) {
+
+          const image =
+            new Image();
+
+          image.decoding =
+            'async';
+
+          image.src =
+            frame.src;
+
+          return image;
+
+        }
+      );
+
+
+    let currentFrameIndex = -1;
+
+    let ticking = false;
+
+    let lastStageState = '';
+
+
+    /* =====================================================
+       SHOW FRAME
+       ===================================================== */
+
+    function showFrame(src) {
+
+      frameImage.src = src;
+
+      mobileFill.src = src;
+
+    }
+
+
+    /* =====================================================
+       TEXT FADE
+       ===================================================== */
+
+    function getTextOpacity(
+      frame,
+      start,
+      end,
+      fade
+    ) {
+
+      if (
+        frame < start ||
+        frame > end
+      ) {
+        return 0;
+      }
+
+
+      fade =
+        Math.max(
+          0,
+          Number(fade) || 0
+        );
+
+
+      if (fade === 0) {
+        return 1;
+      }
+
+
+      let opacity = 1;
+
+
+      if (
+        frame <
+        start + fade
+      ) {
+
+        opacity =
+          Math.min(
+            opacity,
+            (frame - start + 1) /
+            fade
+          );
+
+      }
+
+
+      if (
+        frame >
+        end - fade
+      ) {
+
+        opacity =
+          Math.min(
+            opacity,
+            (end - frame + 1) /
+            fade
+          );
+
+      }
+
+
+      return Math.max(
+        0,
+        Math.min(
+          1,
+          opacity
+        )
+      );
+
+    }
+
+
+    function updateText(
+      frameNumber
+    ) {
+
+      textBlocks.forEach(
+        function (block) {
+
+          let start =
+            Number(
+              block.dataset.startFrame
+            ) || 1;
+
+
+          let end =
+            Number(
+              block.dataset.endFrame
+            ) || frames.length;
+
+
+          const fade =
+            Number(
+              block.dataset.fadeFrames
+            ) || 0;
+
+
+          if (end < start) {
+            end = start;
+          }
+
+
+          const opacity =
+            getTextOpacity(
+              frameNumber,
+              start,
+              end,
+              fade
+            );
+
+
+          block.style.opacity =
+            String(opacity);
+
+
+          block.classList.toggle(
+            'is-visible',
+            opacity > 0.001
+          );
+
+        }
+      );
+
+    }
+
+
+    /* =====================================================
+       SET FRAME
+       ===================================================== */
+
+    function setFrame(index) {
+
+      index =
+        Math.max(
+          0,
+          Math.min(
+            frames.length - 1,
+            index
+          )
+        );
+
+
+      if (
+        index ===
+        currentFrameIndex
+      ) {
+        return;
+      }
+
+
+      currentFrameIndex =
+        index;
+
+
+      const loaded =
+        preloaded[index];
+
+
+      const src =
+        loaded &&
+        loaded.complete &&
+        loaded.naturalWidth > 0
+
+          ? loaded.src
+
+          : frames[index].src;
+
+
+      showFrame(src);
+
+      updateText(index + 1);
+
+    }
+
+
+    /* =====================================================
+       STAGE STATE
+       ===================================================== */
+
+    function setStageState(state) {
+
+      if (
+        state ===
+        lastStageState
+      ) {
+        return;
+      }
+
+
+      lastStageState =
+        state;
+
+
+      stage.classList.remove(
+        'is-active',
+        'is-finished'
+      );
+
+
+      if (
+        state === 'active'
+      ) {
+
+        stage.classList.add(
+          'is-active'
+        );
+
+      }
+
+
+      if (
+        state === 'finished'
+      ) {
+
+        stage.classList.add(
+          'is-finished'
+        );
+
+      }
+
+    }
+
+
+    /* =====================================================
+       RENDER
+       ===================================================== */
+
+    function render() {
+
+      ticking = false;
+
+
+      const rect =
+        section.getBoundingClientRect();
+
+
+      const viewportHeight =
+        window.innerHeight ||
+        document.documentElement.clientHeight;
+
+
+      const sectionHeight =
+        section.offsetHeight;
+
+
+      const animationDistance =
+        Math.max(
+          1,
+          sectionHeight -
+          viewportHeight
+        );
+
+
+      if (rect.top > 0) {
+
+        setStageState('before');
+
+        setFrame(0);
+
+        return;
+
+      }
+
+
+      if (
+        rect.bottom <=
+        viewportHeight
+      ) {
+
+        setStageState('finished');
+
+        setFrame(
+          frames.length - 1
+        );
+
+        return;
+
+      }
+
+
+      setStageState('active');
+
+
+      const travelled =
+        Math.min(
+          animationDistance,
+          Math.max(
+            0,
+            -rect.top
+          )
+        );
+
+
+      const progress =
+        travelled /
+        animationDistance;
+
+
+      const index =
+        Math.round(
+          progress *
+          (
+            frames.length - 1
+          )
+        );
+
+
+      setFrame(index);
+
+    }
+
+
+    function requestRender() {
+
+      if (ticking) {
+        return;
+      }
+
+
+      ticking = true;
+
+
+      window.requestAnimationFrame(
+        render
+      );
+
+    }
+
+
+    window.addEventListener(
+      'scroll',
+      requestRender,
+      {
+        passive: true
+      }
+    );
+
+
+    window.addEventListener(
+      'resize',
+      requestRender,
+      {
+        passive: true
+      }
+    );
+
+
+    window.addEventListener(
+      'orientationchange',
+      requestRender,
+      {
+        passive: true
+      }
+    );
+
+
+    section._skilkCleanup =
+      function () {
+
+        window.removeEventListener(
+          'scroll',
+          requestRender
+        );
+
+        window.removeEventListener(
+          'resize',
+          requestRender
+        );
+
+        window.removeEventListener(
+          'orientationchange',
+          requestRender
+        );
+
+      };
+
+
+    setFrame(0);
+
+    requestRender();
+
+  }
+
+
+  if (
+    document.readyState ===
+    'loading'
+  ) {
+
+    document.addEventListener(
+      'DOMContentLoaded',
+      initSkilkScrollHero
+    );
+
+  } else {
+
+    initSkilkScrollHero();
+
+  }
+
+
+  document.addEventListener(
+    'shopify:section:load',
+    function (event) {
+
+      if (
+        event.detail &&
+        event.detail.sectionId ===
+        '{{ section.id }}'
+      ) {
+
+        initSkilkScrollHero();
+
+      }
+
+    }
+  );
+
+
+})();
+
+</script>
+
+{% schema %}
+{
+  "name": "SKILK Scroll Hero",
+  "tag": "section",
+  "class": "skilk-scroll-hero-section",
+
+  "settings": [
+    {
+  "type": "select",
+  "id": "device_visibility",
+  "label": "Device visibility",
+  "options": [
+    {
+      "value": "all",
+      "label": "Desktop + mobile"
+    },
+    {
+      "value": "desktop",
+      "label": "Desktop only"
+    },
+    {
+      "value": "mobile",
+      "label": "Mobile only"
+    }
+  ],
+  "default": "all"
+},
+
+    {
+      "type": "header",
+      "content": "Scroll animation"
+    },
+
+    {
+      "type": "range",
+      "id": "scroll_length",
+      "label": "Scroll animation length",
+      "min": 150,
+      "max": 800,
+      "step": 25,
+      "unit": "vh",
+      "default": 400
+    },
+
+    {
+      "type": "header",
+      "content": "Image positioning"
+    },
+
+    {
+      "type": "range",
+      "id": "image_position_x",
+      "label": "Horizontal image position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 50
+    },
+
+    {
+      "type": "range",
+      "id": "image_position_y",
+      "label": "Vertical image position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 50
+    },
+
+    {
+      "type": "paragraph",
+      "content": "The frame itself fills the entire screen. If the image aspect ratio differs from the visitor's screen, the edges are cropped rather than showing empty background."
+    },
+
+    {
+      "type": "header",
+      "content": "Frames 1–10"
+    },
+
+    {
+      "type": "image_picker",
+      "id": "frame_1",
+      "label": "Frame 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_2",
+      "label": "Frame 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_3",
+      "label": "Frame 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_4",
+      "label": "Frame 4"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_5",
+      "label": "Frame 5"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_6",
+      "label": "Frame 6"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_7",
+      "label": "Frame 7"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_8",
+      "label": "Frame 8"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_9",
+      "label": "Frame 9"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_10",
+      "label": "Frame 10"
+    },
+
+    {
+      "type": "header",
+      "content": "Frames 11–20"
+    },
+
+    {
+      "type": "image_picker",
+      "id": "frame_11",
+      "label": "Frame 11"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_12",
+      "label": "Frame 12"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_13",
+      "label": "Frame 13"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_14",
+      "label": "Frame 14"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_15",
+      "label": "Frame 15"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_16",
+      "label": "Frame 16"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_17",
+      "label": "Frame 17"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_18",
+      "label": "Frame 18"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_19",
+      "label": "Frame 19"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_20",
+      "label": "Frame 20"
+    },
+
+    {
+      "type": "header",
+      "content": "Frames 21–30"
+    },
+
+    {
+      "type": "image_picker",
+      "id": "frame_21",
+      "label": "Frame 21"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_22",
+      "label": "Frame 22"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_23",
+      "label": "Frame 23"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_24",
+      "label": "Frame 24"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_25",
+      "label": "Frame 25"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_26",
+      "label": "Frame 26"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_27",
+      "label": "Frame 27"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_28",
+      "label": "Frame 28"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_29",
+      "label": "Frame 29"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_30",
+      "label": "Frame 30"
+    },
+
+    {
+      "type": "header",
+      "content": "Frames 31–35"
+    },
+
+    {
+      "type": "image_picker",
+      "id": "frame_31",
+      "label": "Frame 31"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_32",
+      "label": "Frame 32"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_33",
+      "label": "Frame 33"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_34",
+      "label": "Frame 34"
+    },
+    {
+      "type": "image_picker",
+      "id": "frame_35",
+      "label": "Frame 35"
+    }
+
+  ],
+
+  "blocks": [
+
+{
+  "type": "frame_buttons",
+  "name": "Frame Buttons",
+  "settings": [
+    {
+  "type": "range",
+  "id": "button_text_size",
+  "label": "Button text size",
+  "min": 8,
+  "max": 48,
+  "step": 1,
+  "unit": "px",
+  "default": 12
+},
+    {
+      "type": "text",
+      "id": "shop_label",
+      "label": "Shop button text",
+      "default": "Shop Now"
+    },
+    {
+      "type": "url",
+      "id": "shop_link",
+      "label": "Shop button link"
+    },
+    {
+      "type": "text",
+      "id": "ingredients_label",
+      "label": "Ingredients button text",
+      "default": "See Key Ingredients"
+    },
+    {
+      "type": "url",
+      "id": "ingredients_link",
+      "label": "Ingredients button link"
+    },
+    {
+
+  "type": "header",
+  "content": "Button size"
+},
+{
+  "type": "range",
+  "id": "buttons_width",
+  "label": "Button pair width",
+  "min": 300,
+  "max": 1000,
+  "step": 10,
+  "unit": "px",
+  "default": 760
+},
+{
+  "type": "range",
+  "id": "button_height",
+  "label": "Button height",
+  "min": 50,
+  "max": 180,
+  "step": 5,
+  "unit": "px",
+  "default": 95
+},
+{
+      "type": "range",
+      "id": "start_frame",
+      "label": "Start frame",
+      "min": 1,
+      "max": 35,
+      "step": 1,
+      "default": 27
+    },
+    {
+      "type": "range",
+      "id": "end_frame",
+      "label": "End frame",
+      "min": 1,
+      "max": 35,
+      "step": 1,
+      "default": 35
+    },
+    {
+      "type": "range",
+      "id": "fade_frames",
+      "label": "Fade length",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "unit": "fr",
+      "default": 1
+    },
+    {
+  "type": "range",
+  "id": "offset_x",
+  "label": "Horizontal offset",
+  "min": -300,
+  "max": 300,
+  "step": 10,
+  "unit": "px",
+  "default": 0
+},
+{
+  "type": "range",
+  "id": "offset_y",
+  "label": "Vertical offset",
+  "min": -250,
+  "max": 250,
+  "step": 10,
+  "unit": "px",
+  "default": 0
+}
+  ]
+},
+
+    {
+      "type": "frame_text",
+      "name": "Frame text",
+
+      "settings": [
+        {
+  "type": "range",
+  "id": "heading_size",
+  "label": "Heading font size",
+  "min": 20,
+  "max": 100,
+  "step": 2,
+  "unit": "px",
+  "default": 48
+},
+{
+  "type": "range",
+  "id": "body_size",
+  "label": "Body font size",
+  "min": 10,
+  "max": 40,
+  "step": 1,
+  "unit": "px",
+  "default": 18
+},
+{
+  "type": "checkbox",
+  "id": "text_glow",
+  "label": "Add outer glow",
+  "default": false
+},
+{
+  "type": "color",
+  "id": "glow_color",
+  "label": "Outer glow color",
+  "default": "#A8DFFF"
+},
+{
+  "type": "range",
+  "id": "glow_strength",
+  "label": "Glow strength",
+  "min": 2,
+  "max": 30,
+  "step": 1,
+  "unit": "px",
+  "default": 12
+},
+{
+  "type": "select",
+  "id": "bullet_style",
+  "label": "Bullet style",
+  "options": [
+    {
+      "value": "normal",
+      "label": "Normal bullets"
+    },
+    {
+      "value": "star",
+      "label": "4-point stars"
+    }
+  ],
+  "default": "normal"
+},
+        {
+  "type": "select",
+  "id": "font_style",
+  "label": "Font style",
+  "default": "regular",
+  "options": [
+    {
+      "value": "light",
+      "label": "Contralto Big Light"
+    },
+    {
+      "value": "light_italic",
+      "label": "Contralto Big Light Italic"
+    },
+    {
+      "value": "regular",
+      "label": "Contralto Big Regular"
+    },
+    {
+      "value": "regular_italic",
+      "label": "Contralto Big Regular Italic"
+    },
+    {
+      "value": "demibold",
+      "label": "Contralto Big Demi Bold"
+    },
+    {
+      "value": "demibold_italic",
+      "label": "Contralto Big Demi Bold Italic"
+    }
+  ]
+},
+
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "REMOVE:"
+        },
+
+        {
+          "type": "richtext",
+          "id": "body",
+          "label": "Text",
+          "default": "<p>Cleansing formula<br>Textured wipes x2</p>"
+        },
+
+        {
+          "type": "select",
+          "id": "position",
+          "label": "Position",
+          "default": "left",
+
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            },
+            {
+              "value": "top",
+              "label": "Top"
+            },
+            {
+              "value": "bottom",
+              "label": "Bottom"
+            }
+          ]
+        },
+
+        {
+          "type": "range",
+          "id": "vertical_position",
+          "label": "Left / right vertical position",
+          "min": 5,
+          "max": 95,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+
+        {
+          "type": "range",
+          "id": "start_frame",
+          "label": "Start frame",
+          "min": 1,
+          "max": 35,
+          "step": 1,
+          "default": 6
+        },
+
+        {
+          "type": "range",
+          "id": "end_frame",
+          "label": "End frame",
+          "min": 1,
+          "max": 35,
+          "step": 1,
+          "default": 35
+        },
+
+        {
+          "type": "range",
+          "id": "fade_frames",
+          "label": "Fade length",
+          "min": 0,
+          "max": 5,
+          "step": 1,
+          "unit": "fr",
+          "default": 1
+        },
+
+        {
+          "type": "header",
+          "content": "Text appearance"
+        },
+
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "#ffffff"
+        },
+
+        {
+          "type": "color",
+          "id": "background_color",
+          "label": "Text background",
+          "default": "#001f66"
+        },
+
+        {
+          "type": "range",
+          "id": "background_opacity",
+          "label": "Background opacity",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "unit": "%",
+          "default": 0
+        },
+
+        {
+          "type": "range",
+          "id": "text_width",
+          "label": "Text box width",
+          "min": 120,
+          "max": 600,
+          "step": 10,
+          "unit": "px",
+          "default": 340
+        },
+{
+  "type": "range",
+  "id": "mobile_text_width",
+  "label": "Mobile text box width",
+  "min": 100,
+  "max": 400,
+  "step": 10,
+  "unit": "px",
+  "default": 180
+},
+        {
+          "type": "select",
+          "id": "text_alignment",
+          "label": "Text alignment",
+          "default": "left",
+
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ]
+        },
+
+        {
+          "type": "header",
+          "content": "Fine positioning"
+        },
+
+        {
+          "type": "range",
+          "id": "offset_x",
+          "label": "Horizontal offset",
+          "min": -200,
+          "max": 200,
+          "step": 5,
+          "unit": "px",
+          "default": 0
+        },
+
+        {
+          "type": "range",
+          "id": "offset_y",
+          "label": "Vertical offset",
+          "min": -200,
+          "max": 200,
+          "step": 5,
+          "unit": "px",
+          "default": 0
+        }
+
+      ]
+    }
+
+  ],
+
+  "max_blocks": 15,
+
+  "presets": [
+    {
+      "name": "SKILK Scroll Hero"
+    }
+  ]
+}
+{% endschema %}

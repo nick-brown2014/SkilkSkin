@@ -1,0 +1,506 @@
+<section
+  id="SkilkDifference-{{ section.id }}"
+  class="skilk-difference"
+>
+  <div class="skilk-difference__inner">
+
+    <!-- =====================================================
+         TOP HERO
+    ====================================================== -->
+
+    <div class="skilk-difference__hero">
+
+      <!-- LEFT COPY -->
+      <div class="skilk-difference__hero-copy">
+
+        <div class="skilk-difference__eyebrow">
+          {{ section.settings.eyebrow }}
+        </div>
+
+        {% if page.handle == 'the-skilk-skin-difference' %}
+          <h1 class="skilk-difference__title">Skincare, simplified.<br><em>Without sacrificing quality.</em></h1>
+        {% else %}
+          <h2 class="skilk-difference__title">Skincare, simplified.<br><em>Without sacrificing quality.</em></h2>
+        {% endif %}
+
+        <div class="skilk-difference__gold-rule"></div>
+
+        <div class="skilk-difference__intro">
+          <p>
+            A full skincare routine shouldn’t have to mean
+            a shelf full of products.
+          </p>
+
+          <p>
+            The Complete Duo gives you two distinct skincare
+            steps in one portable packet —
+            <strong>REMOVE</strong> to cleanse, followed by
+            <strong>RENEW</strong> to hydrate and complete your routine.
+          </p>
+
+          <p>
+            Made in Korea with thoughtfully selected, effective
+            ingredients, designed for real life.
+          </p>
+        </div>
+
+      </div>
+
+
+      <!-- RIGHT PRODUCT IMAGE -->
+      <div class="skilk-difference__hero-product">
+
+        <div class="skilk-difference__product-stage">
+
+          {% if section.settings.product_image != blank %}
+
+            {{
+              section.settings.product_image
+              | image_url: width: 1600
+              | image_tag:
+                loading: 'lazy',
+                widths: '500, 700, 900, 1200, 1600',
+                sizes: '(max-width: 749px) 90vw, 45vw',
+                class: 'skilk-difference__product-image'
+            }}
+
+          {% else %}
+
+            <div class="skilk-difference__image-placeholder">
+
+              <div class="skilk-difference__placeholder-icon">
+                +
+              </div>
+
+              <div class="skilk-difference__placeholder-title">
+                Add your Complete Duo image
+              </div>
+
+              <div class="skilk-difference__placeholder-subtitle">
+                Select this section in the theme editor
+              </div>
+
+            </div>
+
+          {% endif %}
+
+        </div>
+
+
+        <div class="skilk-difference__steps-badge">
+
+          <span>2 STEPS</span>
+
+          <span class="skilk-difference__badge-rule">
+            ✦
+          </span>
+
+          <span>1 PACKET</span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         COMPARISON
+    ====================================================== -->
+
+    <div class="skilk-difference__comparison">
+
+      <!-- TRADITIONAL -->
+      <div class="skilk-difference__compare-column">
+
+        <div class="skilk-difference__compare-heading">
+          THE TRADITIONAL ROUTINE
+        </div>
+
+        <div class="skilk-difference__compare-list">
+
+          <div class="skilk-difference__compare-row">
+            <span class="skilk-difference__x">×</span>
+            <span>Multiple bottles &amp; products</span>
+          </div>
+
+          <div class="skilk-difference__compare-row">
+            <span class="skilk-difference__x">×</span>
+            <span>Requires a sink</span>
+          </div>
+
+          <div class="skilk-difference__compare-row">
+            <span class="skilk-difference__x">×</span>
+            <span>Takes time to complete</span>
+          </div>
+
+          <div class="skilk-difference__compare-row">
+            <span class="skilk-difference__x">×</span>
+            <span>Difficult to travel with</span>
+          </div>
+
+          <div class="skilk-difference__compare-row">
+            <span class="skilk-difference__x">×</span>
+            <span>Easy to skip when life gets busy</span>
+          </div>
+
+          <div class="skilk-difference__compare-row">
+            <span class="skilk-difference__x">×</span>
+            <span>Quality skincare tied to your bathroom</span>
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- CENTER VS -->
+      <div class="skilk-difference__versus">
+
+        <div class="skilk-difference__versus-line"></div>
+
+        <div class="skilk-difference__versus-circle">
+          VS.
+        </div>
+
+        <div class="skilk-difference__versus-line"></div>
+
+      </div>
+
+
+      <!-- SKILK -->
+      <div class="skilk-difference__compare-column">
+
+        <div class="skilk-difference__compare-heading">
+          THE SKILK WAY
+        </div>
+
+        <div class="skilk-difference__compare-list">
+
+          <div class="skilk-difference__compare-row">
+            <span class="skilk-difference__check">✓</span>
+            <strong>2 steps. 1 portable packet.</strong>
+          </div>
+
+          <div class="skilk-difference__compare-row">
+            <span class="skilk-difference__check">✓</span>
+            <strong>Use anywhere, anytime</strong>
+          </div>
+
+          <div class="skilk-difference__compare-row">
+            <span class="skilk-difference__check">✓</span>
+            <span class="skilk-difference__remove-renew">
+              REMOVE &nbsp;→&nbsp; RENEW
+            </span>
+          </div>
+
+          <div class="skilk-difference__compare-row">
+            <span class="skilk-difference__check">✓</span>
+            <strong>Fits in pockets, purses &amp; carry-ons</strong>
+          </div>
+
+          <div class="skilk-difference__compare-row">
+            <span class="skilk-difference__check">✓</span>
+            <strong>Designed to make consistency easier</strong>
+          </div>
+
+          <div class="skilk-difference__compare-row">
+            <span class="skilk-difference__check">✓</span>
+            <strong>Quality skincare designed for real life</strong>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         REMOVE + RENEW
+    ====================================================== -->
+
+    <div class="skilk-difference__routine">
+
+      <!-- REMOVE -->
+      <div class="skilk-difference__routine-step">
+
+        <div class="skilk-difference__number">
+          1
+        </div>
+
+        <div class="skilk-difference__routine-copy">
+
+          <h3>
+            REMOVE
+          </h3>
+
+          <div class="skilk-difference__step-label">
+            THE CLEANSING STEP
+          </div>
+
+          <p>
+            Effectively removes makeup, sweat, oil and daily buildup
+            so your skin feels clean and refreshed.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <!-- PLUS -->
+      <div class="skilk-difference__plus">
+        +
+      </div>
+
+
+      <!-- RENEW -->
+      <div class="skilk-difference__routine-step">
+
+        <div class="skilk-difference__number">
+          2
+        </div>
+
+        <div class="skilk-difference__routine-copy">
+
+          <h3>
+            RENEW
+          </h3>
+
+          <div class="skilk-difference__step-label">
+            THE MOISTURE-ENHANCED SERUM STEP
+          </div>
+
+          <p>
+            Delivers hydration and nourishment, leaving skin soft,
+            smooth and ready for whatever comes next.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <!-- INGREDIENTS -->
+      <div class="skilk-difference__ingredients">
+
+        <div class="skilk-difference__ingredients-title">
+          POWERED BY WHAT YOUR SKIN LOVES
+        </div>
+
+        <p>
+          Niacinamide, Sodium Hyaluronate, Centella Asiatica,
+          Heartleaf, Rice, Mugwort, Ginseng and other botanical
+          extracts.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         BOTTOM STATEMENT
+    ====================================================== -->
+
+    <div class="skilk-difference__closing">
+
+      <div class="skilk-difference__closing-main">
+        <span>✦</span>
+
+        LESS TO CARRY. LESS TO THINK ABOUT.
+
+        <span>✦</span>
+      </div>
+
+      <div class="skilk-difference__closing-emphasis">
+        NOT LESS FROM YOUR SKINCARE.
+      </div>
+
+      <div class="skilk-difference__closing-small">
+        Skincare simplified — without skimping on quality.
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+
+{% render 'skilk-style-settings', section: section, component: 'pages-skilk-difference' %}
+
+
+{% schema %}
+{
+  "name": "SKILK Difference",
+  "tag": "section",
+  "class": "skilk-difference-section",
+
+  "settings": [
+
+    {
+      "type": "header",
+      "content": "Product image"
+    },
+
+    {
+      "type": "image_picker",
+      "id": "product_image",
+      "label": "Complete Duo image"
+    },
+
+    {
+      "type": "range",
+      "id": "image_width",
+      "label": "Desktop image width",
+      "min": 40,
+      "max": 100,
+      "step": 2,
+      "unit": "%",
+      "default": 90
+    },
+
+    {
+      "type": "range",
+      "id": "image_height",
+      "label": "Desktop image area height",
+      "min": 250,
+      "max": 700,
+      "step": 10,
+      "unit": "px",
+      "default": 430
+    },
+
+    {
+      "type": "range",
+      "id": "mobile_image_height",
+      "label": "Mobile image area height",
+      "min": 220,
+      "max": 550,
+      "step": 10,
+      "unit": "px",
+      "default": 330
+    },
+
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Top label",
+      "default": "THE SKILK DIFFERENCE"
+    },
+
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Desktop heading size",
+      "min": 40,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 70
+    },
+
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "label": "Mobile heading size",
+      "min": 32,
+      "max": 68,
+      "step": 2,
+      "unit": "px",
+      "default": 48
+    },
+
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Intro text size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 17
+    },
+
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#F8F4ED"
+    },
+
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Maximum section width",
+      "min": 1000,
+      "max": 1600,
+      "step": 20,
+      "unit": "px",
+      "default": 1440
+    },
+
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Desktop top spacing",
+      "min": 20,
+      "max": 120,
+      "step": 5,
+      "unit": "px",
+      "default": 55
+    },
+
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Desktop bottom spacing",
+      "min": 20,
+      "max": 120,
+      "step": 5,
+      "unit": "px",
+      "default": 55
+    },
+
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile top spacing",
+      "min": 10,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "default": 35
+    },
+
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom spacing",
+      "min": 10,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "default": 35
+    }
+
+  ],
+
+  "presets": [
+    {
+      "name": "SKILK Difference"
+    }
+  ]
+}
+{% endschema %}

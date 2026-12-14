@@ -1,0 +1,333 @@
+{
+  "sections": {
+    "skilk_standards_ticker_e3jxJT": {
+      "type": "skilk-standards-ticker",
+      "blocks": {
+        "standard_TQqVfL": {
+          "type": "standard",
+          "settings": {
+            "text": "Cruelty free"
+          }
+        },
+        "standard_TQMnbJ": {
+          "type": "standard",
+          "settings": {
+            "text": "Vegan"
+          }
+        },
+        "standard_M9RYUT": {
+          "type": "standard",
+          "settings": {
+            "text": "Non-toxic"
+          }
+        },
+        "standard_bQxGmM": {
+          "type": "standard",
+          "settings": {
+            "text": "Safe on sensitive skin"
+          }
+        },
+        "standard_CF6X6M": {
+          "type": "standard",
+          "settings": {
+            "text": "Safe on acne-prone skin"
+          }
+        }
+      },
+      "block_order": [
+        "standard_TQqVfL",
+        "standard_TQMnbJ",
+        "standard_M9RYUT",
+        "standard_bQxGmM",
+        "standard_CF6X6M"
+      ],
+      "name": "SKILK Standards Ticker",
+      "settings": {
+        "show_warning_icon": false,
+        "background_color": "#001f66",
+        "text_color": "#ffffff",
+        "separator": "✦",
+        "ticker_height": 72,
+        "font_size": 28,
+        "item_gap": 32,
+        "mobile_height": 44,
+        "mobile_font_size": 19,
+        "mobile_gap": 22,
+        "speed": 28
+      }
+    },
+    "skilk_difference_4UDKYU": {
+      "type": "skilk-difference",
+      "name": "SKILK Difference",
+      "settings": {
+        "product_image": "shopify://shop_images/90A2129E-067C-42EE-9755-3597CE922A0D_1_105_c.jpg",
+        "image_width": 90,
+        "image_height": 430,
+        "mobile_image_height": 330,
+        "eyebrow": "THE SKILK DIFFERENCE",
+        "heading_size": 48,
+        "mobile_heading_size": 36,
+        "body_size": 17,
+        "background_color": "#f5f2eb",
+        "max_width": 1440,
+        "padding_top": 55,
+        "padding_bottom": 55,
+        "mobile_padding_top": 35,
+        "mobile_padding_bottom": 35
+      }
+    },
+    "main": {
+      "type": "main-page",
+      "disabled": true,
+      "settings": {
+        "padding_top": 24,
+        "padding_bottom": 12
+      }
+    },
+    "rich_text_qbCEcH": {
+      "type": "rich-text",
+      "blocks": {
+        "heading_NYdaCp": {
+          "type": "heading",
+          "settings": {
+            "heading": "<em>Skincare that keeps up with your life.</em>",
+            "heading_size": "h1"
+          }
+        }
+      },
+      "block_order": [
+        "heading_NYdaCp"
+      ],
+      "name": "t:sections.rich-text.presets.name",
+      "settings": {
+        "background_image_opacity": 20,
+        "desktop_content_position": "center",
+        "content_alignment": "center",
+        "color_scheme": "",
+        "full_width": true,
+        "padding_top": 40,
+        "padding_bottom": 52
+      }
+    },
+    "skilk_media_ticker_tcWfYB": {
+      "type": "skilk-media-ticker",
+      "blocks": {
+        "image_CfjNnC": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Screenshot_2026-08-15_at_12.05.14_AM.png",
+            "alt_text": "",
+            "heading": "",
+            "text": "",
+            "text_color": "#ffffff",
+            "text_position": "bottom-left",
+            "text_alignment": "left",
+            "show_text_gradient": true,
+            "heading_size": 28,
+            "body_size": 15,
+            "mobile_heading_size": 20,
+            "mobile_body_size": 13,
+            "link": ""
+          }
+        },
+        "image_4cTj9V": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Screenshot_2026-08-14_at_11.59.04_PM.png",
+            "alt_text": "",
+            "heading": "",
+            "text": "",
+            "text_color": "#ffffff",
+            "text_position": "bottom-left",
+            "text_alignment": "left",
+            "show_text_gradient": true,
+            "heading_size": 28,
+            "body_size": 15,
+            "mobile_heading_size": 20,
+            "mobile_body_size": 13,
+            "link": ""
+          }
+        },
+        "image_LTMLRw": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Screenshot_2026-08-15_at_12.05.45_AM.png",
+            "alt_text": "",
+            "heading": "",
+            "text": "",
+            "text_color": "#ffffff",
+            "text_position": "bottom-left",
+            "text_alignment": "left",
+            "show_text_gradient": true,
+            "heading_size": 28,
+            "body_size": 15,
+            "mobile_heading_size": 20,
+            "mobile_body_size": 13,
+            "link": ""
+          }
+        },
+        "image_XDaYnU": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Screenshot_2026-08-15_at_12.13.36_AM.png",
+            "alt_text": "",
+            "heading": "",
+            "text": "",
+            "text_color": "#ffffff",
+            "text_position": "bottom-left",
+            "text_alignment": "left",
+            "show_text_gradient": true,
+            "heading_size": 28,
+            "body_size": 15,
+            "mobile_heading_size": 20,
+            "mobile_body_size": 13,
+            "link": ""
+          }
+        },
+        "image_ngirLF": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Screenshot_2026-08-23_at_8.59.22_PM.png",
+            "alt_text": "",
+            "heading": "",
+            "text": "",
+            "text_color": "#ffffff",
+            "text_position": "bottom-left",
+            "text_alignment": "left",
+            "show_text_gradient": true,
+            "heading_size": 28,
+            "body_size": 15,
+            "mobile_heading_size": 20,
+            "mobile_body_size": 13,
+            "link": ""
+          }
+        },
+        "image_XiJzMw": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Screenshot_2026-08-15_at_12.04.14_AM.png",
+            "alt_text": "",
+            "heading": "",
+            "text": "",
+            "text_color": "#ffffff",
+            "text_position": "bottom-left",
+            "text_alignment": "left",
+            "show_text_gradient": true,
+            "heading_size": 28,
+            "body_size": 15,
+            "mobile_heading_size": 20,
+            "mobile_body_size": 13,
+            "link": ""
+          }
+        },
+        "image_HCm9f8": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/IMG_1304.jpg",
+            "alt_text": "",
+            "heading": "",
+            "text": "",
+            "text_color": "#ffffff",
+            "text_position": "bottom-left",
+            "text_alignment": "left",
+            "show_text_gradient": true,
+            "heading_size": 28,
+            "body_size": 15,
+            "mobile_heading_size": 20,
+            "mobile_body_size": 13,
+            "link": ""
+          }
+        },
+        "image_dy9mcN": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Screenshot_2026-08-14_at_11.59.59_PM.png",
+            "alt_text": "",
+            "heading": "",
+            "text": "",
+            "text_color": "#ffffff",
+            "text_position": "bottom-left",
+            "text_alignment": "left",
+            "show_text_gradient": true,
+            "heading_size": 28,
+            "body_size": 15,
+            "mobile_heading_size": 20,
+            "mobile_body_size": 13,
+            "link": ""
+          }
+        },
+        "video_f7RDaK": {
+          "type": "video",
+          "settings": {
+            "heading": "",
+            "text": "",
+            "text_color": "#ffffff",
+            "text_position": "bottom-left",
+            "text_alignment": "left",
+            "show_text_gradient": true,
+            "heading_size": 28,
+            "body_size": 15,
+            "mobile_heading_size": 20,
+            "mobile_body_size": 13,
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "image_CfjNnC",
+        "image_4cTj9V",
+        "image_LTMLRw",
+        "image_XDaYnU",
+        "image_ngirLF",
+        "image_XiJzMw",
+        "image_HCm9f8",
+        "image_dy9mcN",
+        "video_f7RDaK"
+      ],
+      "name": "SKILK Media Ticker",
+      "settings": {
+        "background_color": "#f4f0ea",
+        "media_fit": "cover",
+        "desktop_height": 300,
+        "item_ratio": 1,
+        "gap": 0,
+        "corner_radius": 0,
+        "speed": 38,
+        "direction": "left",
+        "pause_on_hover": false,
+        "hover_effect": false,
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "mobile_height": 170,
+        "mobile_item_ratio": 1,
+        "mobile_gap": 0,
+        "mobile_padding_top": 0,
+        "mobile_padding_bottom": 0
+      }
+    },
+    "skilk_star_divider_xLzQLq": {
+      "type": "skilk-star-divider",
+      "name": "SKILK Star Divider",
+      "settings": {
+        "blue_color": "#124fd1",
+        "background_color": "#ffffff",
+        "divider_width": 90,
+        "line_thickness": 4,
+        "star_size": 68,
+        "star_gap": 18,
+        "spacing_top": 32,
+        "spacing_bottom": 32,
+        "mobile_spacing": 24
+      },
+      "disabled": true
+    }
+  },
+  "order": [
+    "skilk_standards_ticker_e3jxJT",
+    "skilk_difference_4UDKYU",
+    "main",
+    "rich_text_qbCEcH",
+    "skilk_media_ticker_tcWfYB",
+    "skilk_star_divider_xLzQLq"
+  ]
+}

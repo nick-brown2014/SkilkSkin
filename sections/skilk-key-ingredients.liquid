@@ -1,0 +1,499 @@
+
+{% assign ai_gen_id = section.id | replace: '_', '' | downcase %}
+
+{% render 'skilk-style-settings', section: section, component: 'commerce-ingredients' %}
+
+{% if section.settings.calm_style %}
+
+<section id="key-ingredients" class="skilk-ingredients">
+  <div class="skilk-ingredients__head">
+    {% if section.settings.title != blank %}<h2>{{ section.settings.title }}</h2>{% endif %}
+    {% if section.settings.subtitle != blank %}<p>{{ section.settings.subtitle }}</p>{% endif %}
+  </div>
+  <div class="skilk-ingredients__grid">
+    {% for i in (1..10) %}
+      {% liquid
+        assign image_key = 'photo_' | append: i
+        assign caption_key = 'caption_' | append: i
+        assign hover_key = 'hover_text_' | append: i
+        assign photo = section.settings[image_key]
+        assign caption = section.settings[caption_key]
+        assign benefit = section.settings[hover_key]
+      %}
+      {% if photo != blank or caption != blank %}
+        <article class="skilk-ingredients__card">
+          {% if photo != blank %}{{ photo | image_url: width: 600 | image_tag: widths: '200,400,600', sizes: '(max-width: 760px) 45vw, 240px', loading: 'lazy', class: 'skilk-ingredients__image' }}{% endif %}
+          {% if benefit != blank %}
+            <details><summary><div class="skilk-ingredients__caption">{{ caption }}</div><span aria-hidden="true">+</span></summary><div class="skilk-ingredients__benefit">{{ benefit }}</div></details>
+          {% else %}<h3>{{ caption }}</h3>{% endif %}
+        </article>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+{% else %}
+<photo-gallery
+  id="key-ingredients"
+  class="ai-photo-gallery"
+>
+  <div class="ai-photo-gallery__header">
+    {% if section.settings.title != blank %}
+      <h2 class="ai-photo-gallery__title">{{ section.settings.title }}</h2>
+    {% endif %}
+    {% if section.settings.subtitle != blank %}
+      <p class="ai-photo-gallery__subtitle">{{ section.settings.subtitle }}</p>
+    {% endif %}
+  </div>
+
+  <div class="ai-photo-gallery__grid">
+    {% for i in (1..10) %}
+      {% liquid
+        assign image_key = 'photo_' | append: i
+        assign caption_key = 'caption_' | append: i
+        assign hover_key = 'hover_text_' | append: i
+        assign photo = section.settings[image_key]
+        assign hover_text = section.settings[hover_key]
+        assign caption = section.settings[caption_key]
+      %}
+
+      <div class="ai-photo-gallery__item">
+        <div class="ai-photo-gallery__image-wrapper">
+          {% if photo %}
+            <img
+              src="{{ photo | image_url: width: 600 }}"
+              alt="{{ photo.alt | escape }}"
+              loading="lazy"
+              width="{{ photo.width }}"
+              height="{{ photo.height }}"
+>
+              {% if hover_text != blank %}
+  <div class="ingredient-hover-text">
+    {{ hover_text }}
+  </div>
+{% endif %}
+          {% else %}
+            <div class="ai-photo-gallery__image-placeholder">
+              {{ 'image' | placeholder_svg_tag }}
+            </div>
+          {% endif %}
+        </div>
+        {% if caption != blank %}
+          <div class="ai-photo-gallery__caption">{{ caption }}</div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</photo-gallery>
+{% endif %}
+
+<script>
+  (function() {
+    class PhotoGallery{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+      }
+    }
+
+    if (!customElements.get('photo-gallery')) customElements.define('photo-gallery', PhotoGallery{{ ai_gen_id }});
+  })();
+</script>
+<script>
+(function () {
+  function initKeyIngredientsScroll() {
+    const params = new URLSearchParams(window.location.search);
+
+    if (params.get('scroll') !== 'key-ingredients') return;
+
+    const target = document.getElementById('key-ingredients');
+    if (!target) return;
+
+    /*
+      Wait until the content ABOVE Key Ingredients
+      stops changing height before scrolling.
+    */
+    let lastTop = null;
+    let stableChecks = 0;
+    let attempts = 0;
+
+    function waitForStableLayout() {
+      attempts++;
+
+      const currentTop =
+        target.getBoundingClientRect().top +
+        window.scrollY;
+
+      if (
+        lastTop !== null &&
+        Math.abs(currentTop - lastTop) < 2
+      ) {
+        stableChecks++;
+      } else {
+        stableChecks = 0;
+      }
+
+      lastTop = currentTop;
+
+      /*
+        Once the target has stayed in essentially
+        the same place for several checks,
+        scroll ONE time.
+      */
+      if (stableChecks >= 4 || attempts >= 30) {
+        window.scrollTo({
+          top: Math.max(currentTop - 20, 0),
+          behavior: 'auto'
+        });
+
+        return;
+      }
+
+      setTimeout(waitForStableLayout, 100);
+    }
+
+    waitForStableLayout();
+  }
+
+  /*
+    Works both on the live storefront AND inside
+    Shopify's theme editor.
+  */
+  if (document.readyState === 'loading') {
+    document.addEventListener(
+      'DOMContentLoaded',
+      initKeyIngredientsScroll,
+      { once: true }
+    );
+  } else {
+    initKeyIngredientsScroll();
+  }
+
+  /*
+    Shopify can dynamically reload sections
+    while using the theme editor.
+  */
+  document.addEventListener(
+    'shopify:section:load',
+    initKeyIngredientsScroll
+  );
+})();
+</script>
+{% schema %}
+{
+  "name": "Skilk key ingredients",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "calm_style",
+      "label": "Use editorial ingredient cards",
+      "default": true,
+      "info": "Benefits expand on click or tap, for desktop and mobile."
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "label": "Title",
+      "default": "Our gallery"
+    },
+    {
+      "type": "font_picker",
+      "id": "title_font",
+      "label": "Title font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title size",
+      "min": 20,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#000000"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "Explore our collection"
+    },
+    {
+      "type": "range",
+      "id": "subtitle_size",
+      "label": "Subtitle size",
+      "min": 12,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "subtitle_color",
+      "label": "Subtitle color",
+      "default": "#666666"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "Photos"
+    },
+    {
+      "type": "image_picker",
+      "id": "photo_1",
+      "label": "Photo 1"
+    },
+    {
+      "type": "richtext",
+      "id": "caption_1",
+      "label": "Caption 1"
+    },
+    {
+      "type": "textarea",
+      "id": "hover_text_1",
+      "label": "Hover paragraph 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "photo_2",
+      "label": "Photo 2"
+    },
+    {
+      "type": "richtext",
+      "id": "caption_2",
+      "label": "Caption 2"
+    },
+    {
+      "type": "textarea",
+      "id": "hover_text_2",
+      "label": "Hover paragraph 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "photo_3",
+      "label": "Photo 3"
+    },
+    {
+      "type": "richtext",
+      "id": "caption_3",
+      "label": "Caption 3"
+    },
+    {
+      "type": "textarea",
+      "id": "hover_text_3",
+      "label": "Hover paragraph 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "photo_4",
+      "label": "Photo 4"
+    },
+    {
+      "type": "richtext",
+      "id": "caption_4",
+      "label": "Caption 4"
+    },
+    {
+      "type": "textarea",
+      "id": "hover_text_4",
+      "label": "Hover paragraph 4"
+    },
+    {
+      "type": "image_picker",
+      "id": "photo_5",
+      "label": "Photo 5"
+    },
+    {
+      "type": "richtext",
+      "id": "caption_5",
+      "label": "Caption 5"
+    },
+    {
+      "type": "textarea",
+      "id": "hover_text_5",
+      "label": "Hover paragraph 5"
+    },
+    {
+      "type": "image_picker",
+      "id": "photo_6",
+      "label": "Photo 6"
+    },
+    {
+      "type": "richtext",
+      "id": "caption_6",
+      "label": "Caption 6"
+    },
+    {
+      "type": "textarea",
+      "id": "hover_text_6",
+      "label": "Hover paragraph 6"
+    },
+    {
+      "type": "image_picker",
+      "id": "photo_7",
+      "label": "Photo 7"
+    },
+    {
+      "type": "richtext",
+      "id": "caption_7",
+      "label": "Caption 7"
+    },
+    {
+      "type": "textarea",
+      "id": "hover_text_7",
+      "label": "Hover paragraph 7"
+    },
+    {
+      "type": "image_picker",
+      "id": "photo_8",
+      "label": "Photo 8"
+    },
+    {
+      "type": "richtext",
+      "id": "caption_8",
+      "label": "Caption 8"
+    },
+    {
+      "type": "textarea",
+      "id": "hover_text_8",
+      "label": "Hover paragraph 8"
+    },
+    {
+      "type": "image_picker",
+      "id": "photo_9",
+      "label": "Photo 9"
+    },
+    {
+      "type": "richtext",
+      "id": "caption_9",
+      "label": "Caption 9"
+    },
+    {
+      "type": "textarea",
+      "id": "hover_text_9",
+      "label": "Hover paragraph 9"
+    },
+    {
+      "type": "image_picker",
+      "id": "photo_10",
+      "label": "Photo 10"
+    },
+    {
+      "type": "richtext",
+      "id": "caption_10",
+      "label": "Caption 10"
+    },
+    {
+      "type": "textarea",
+      "id": "hover_text_10",
+      "label": "Hover paragraph 10"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "range",
+      "id": "photo_spacing",
+      "label": "Photo spacing",
+      "min": 4,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "label": "Image border radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "caption_size",
+      "label": "Caption size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "caption_color",
+      "label": "Caption color",
+      "default": "#333333"
+    },
+    {
+      "type": "select",
+      "id": "caption_alignment",
+      "label": "Caption alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    }
+  ],
+  "presets": [
+    {
+      "name": "Skilk key ingredients"
+    }
+  ]
+}
+{% endschema %}

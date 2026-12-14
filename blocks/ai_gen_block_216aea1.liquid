@@ -1,0 +1,519 @@
+{% doc %}
+  @prompt
+    Ca you make a block of 10 images where the images constantly are rotating to the next one. I need to be able to have subtitles with them and a title for the entire section
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% render 'skilk-style-settings', block: block, component: 'pages-alt-216aea1' %}
+
+<rotating-images-{{ ai_gen_id }} class="ai-rotating-images" data-sk-alt="216aea1" data-sk-alt-block="{{ block.id }}" {{ block.shopify_attributes }}>
+  {% if block.settings.section_title != blank %}
+    <h2 class="ai-rotating-images__title">{{ block.settings.section_title }}</h2>
+  {% endif %}
+
+  <div class="ai-rotating-images__container">
+    {% for i in (1..10) %}
+      {% liquid
+        assign image_key = 'image_' | append: i
+        assign subtitle_key = 'subtitle_' | append: i
+        assign image = block.settings[image_key]
+        assign subtitle = block.settings[subtitle_key]
+      %}
+
+      {% if image != blank or subtitle != blank %}
+        <div class="ai-rotating-images__slide{% if i == 1 %} active{% endif %}" data-slide="{{ i }}">
+          {% if image != blank %}
+            <img
+              src="{{ image | image_url: width: 1200 }}"
+              alt="{{ image.alt | escape }}"
+              loading="lazy"
+              width="{{ image.width }}"
+              height="{{ image.height }}"
+              class="ai-rotating-images__image"
+            >
+          {% else %}
+            <div class="ai-rotating-images__placeholder">
+              {{ 'image' | placeholder_svg_tag }}
+            </div>
+          {% endif %}
+
+          {% if subtitle != blank %}
+            <div class="ai-rotating-images__subtitle">{{ subtitle }}</div>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <div class="ai-rotating-images__controls">
+    <button class="ai-rotating-images__nav-button" data-direction="prev" aria-label="Previous image">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+
+    <div class="ai-rotating-images__dots">
+      {% for i in (1..10) %}
+        {% liquid
+          assign image_key = 'image_' | append: i
+          assign subtitle_key = 'subtitle_' | append: i
+          assign image = block.settings[image_key]
+          assign subtitle = block.settings[subtitle_key]
+        %}
+        {% if image != blank or subtitle != blank %}
+          <button
+            class="ai-rotating-images__dot{% if i == 1 %} active{% endif %}"
+            data-slide="{{ i }}"
+            aria-label="Go to image {{ i }}"
+          ></button>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <button class="ai-rotating-images__nav-button" data-direction="next" aria-label="Next image">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+  </div>
+</rotating-images-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class RotatingImages{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.currentSlide = 1;
+        this.autoRotateInterval = null;
+      }
+
+      connectedCallback() {
+        this.slides = this.querySelectorAll('.ai-rotating-images__slide');
+        this.dots = this.querySelectorAll('.ai-rotating-images__dot');
+        this.prevButton = this.querySelector('[data-direction="prev"]');
+        this.nextButton = this.querySelector('[data-direction="next"]');
+        this.autoRotate = {{ block.settings.auto_rotate }};
+        this.rotateInterval = {{ block.settings.rotate_interval }} * 1000;
+
+        this.setupEventListeners();
+        
+        if (this.autoRotate && this.slides.length > 1) {
+          this.startAutoRotate();
+        }
+      }
+
+      setupEventListeners() {
+        this.prevButton.addEventListener('click', () => this.navigate('prev'));
+        this.nextButton.addEventListener('click', () => this.navigate('next'));
+
+        this.dots.forEach((dot) => {
+          dot.addEventListener('click', (e) => {
+            const slideNumber = parseInt(e.target.dataset.slide);
+            this.goToSlide(slideNumber);
+          });
+        });
+
+        this.addEventListener('mouseenter', () => {
+          if (this.autoRotate) {
+            this.stopAutoRotate();
+          }
+        });
+
+        this.addEventListener('mouseleave', () => {
+          if (this.autoRotate) {
+            this.startAutoRotate();
+          }
+        });
+      }
+
+      navigate(direction) {
+        const totalSlides = this.slides.length;
+        
+        if (direction === 'next') {
+          this.currentSlide = this.currentSlide >= totalSlides ? 1 : this.currentSlide + 1;
+        } else {
+          this.currentSlide = this.currentSlide <= 1 ? totalSlides : this.currentSlide - 1;
+        }
+
+        this.updateSlides();
+      }
+
+      goToSlide(slideNumber) {
+        this.currentSlide = slideNumber;
+        this.updateSlides();
+      }
+
+      updateSlides() {
+        this.slides.forEach((slide, index) => {
+          const slideNumber = parseInt(slide.dataset.slide);
+          if (slideNumber === this.currentSlide) {
+            slide.classList.add('active');
+          } else {
+            slide.classList.remove('active');
+          }
+        });
+
+        this.dots.forEach((dot) => {
+          const dotSlide = parseInt(dot.dataset.slide);
+          if (dotSlide === this.currentSlide) {
+            dot.classList.add('active');
+          } else {
+            dot.classList.remove('active');
+          }
+        });
+
+        if (this.autoRotate) {
+          this.stopAutoRotate();
+          this.startAutoRotate();
+        }
+      }
+
+      startAutoRotate() {
+        this.autoRotateInterval = setInterval(() => {
+          this.navigate('next');
+        }, this.rotateInterval);
+      }
+
+      stopAutoRotate() {
+        if (this.autoRotateInterval) {
+          clearInterval(this.autoRotateInterval);
+          this.autoRotateInterval = null;
+        }
+      }
+
+      disconnectedCallback() {
+        this.stopAutoRotate();
+      }
+    }
+
+    customElements.define('rotating-images-{{ ai_gen_id }}', RotatingImages{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Rotating images",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section title"
+    },
+    {
+      "type": "text",
+      "id": "section_title",
+      "label": "Title",
+      "default": "Our Story"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title size",
+      "min": 16,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Images"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "image_max_width",
+      "label": "Image max width",
+      "min": 400,
+      "max": 1200,
+      "step": 50,
+      "unit": "px",
+      "default": 800
+    },
+    {
+      "type": "select",
+      "id": "aspect_ratio",
+      "label": "Aspect ratio",
+      "options": [
+        {
+          "value": "16/9",
+          "label": "16:9"
+        },
+        {
+          "value": "4/3",
+          "label": "4:3"
+        },
+        {
+          "value": "1/1",
+          "label": "1:1"
+        },
+        {
+          "value": "3/4",
+          "label": "3:4"
+        }
+      ],
+      "default": "16/9"
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Subtitles"
+    },
+    {
+      "type": "range",
+      "id": "subtitle_size",
+      "label": "Subtitle size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "subtitle_color",
+      "label": "Subtitle color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "subtitle_background",
+      "label": "Subtitle background",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Rotation"
+    },
+    {
+      "type": "checkbox",
+      "id": "auto_rotate",
+      "label": "Auto rotate",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "rotate_interval",
+      "label": "Rotation interval",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "transition_duration",
+      "label": "Transition duration",
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5,
+      "unit": "s",
+      "default": 0.5
+    },
+    {
+      "type": "header",
+      "content": "Controls"
+    },
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "Button color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_color",
+      "label": "Button hover color",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button icon color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "dot_color",
+      "label": "Dot color",
+      "default": "#cccccc"
+    },
+    {
+      "type": "color",
+      "id": "dot_active_color",
+      "label": "Active dot color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Image 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_1",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "subtitle_1",
+      "label": "Subtitle"
+    },
+    {
+      "type": "header",
+      "content": "Image 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "subtitle_2",
+      "label": "Subtitle"
+    },
+    {
+      "type": "header",
+      "content": "Image 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_3",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "subtitle_3",
+      "label": "Subtitle"
+    },
+    {
+      "type": "header",
+      "content": "Image 4"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_4",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "subtitle_4",
+      "label": "Subtitle"
+    },
+    {
+      "type": "header",
+      "content": "Image 5"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_5",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "subtitle_5",
+      "label": "Subtitle"
+    },
+    {
+      "type": "header",
+      "content": "Image 6"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_6",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "subtitle_6",
+      "label": "Subtitle"
+    },
+    {
+      "type": "header",
+      "content": "Image 7"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_7",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "subtitle_7",
+      "label": "Subtitle"
+    },
+    {
+      "type": "header",
+      "content": "Image 8"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_8",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "subtitle_8",
+      "label": "Subtitle"
+    },
+    {
+      "type": "header",
+      "content": "Image 9"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_9",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "subtitle_9",
+      "label": "Subtitle"
+    },
+    {
+      "type": "header",
+      "content": "Image 10"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_10",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "subtitle_10",
+      "label": "Subtitle"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Rotating images"
+    }
+  ]
+}
+{% endschema %}

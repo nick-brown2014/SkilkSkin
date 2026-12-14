@@ -1,0 +1,51 @@
+{% doc %}
+Renders a custom Skilk line icon with optional motion.
+@param {string} name - Icon name.
+@param {string} [class_name] - Additional SVG classes.
+{% enddoc %}
+{%- liquid
+  assign n = name | default: 'drop'
+-%}
+<svg class="skilk-ico{% if class_name != blank %} {{ class_name | escape }}{% endif %}" viewBox="0 0 24 24"{% if n == 'compass' or n == 'sparkle' or n == 'bell' or n == 'leaf'  or n == 'pin' or n == 'drop' or n == 'plane' or n == 'no' or n == 'no-drop' or n == 'trophy' or n == 'clock' or n == 'bulb' or n == 'heart' or n == 'search' or n == 'bag' or n == 'user' or n == 'close' or n == 'menu' %} data-sk-icon-motion="{{ n }}"{% endif %} aria-hidden="true" focusable="false"
+     stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  {%- case n -%}
+    {%- when 'pin' -%}<g class="skilk-ico__motion"><path d="M12 2C8.1 2 5 5.1 5 9c0 5 7 13 7 13s7-8 7-13c0-3.9-3.1-7-7-7z"/><circle cx="12" cy="9" r="2.4"/></g>
+    {%- when 'drop' -%}<g class="skilk-ico__motion"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/></g>
+    {%- when 'plane' -%}<g class="skilk-ico__motion skilk-ico__plane"><path d="M12 3c-.7 0-1.2.8-1.2 2v4L4 13v2l6.8-2v4.5L8.5 19v1.5l3.5-.8 3.5.8V19l-2.3-1.5V13l6.8 2v-2l-6.8-4V5c0-1.2-.5-2-1.2-2Z"/></g>
+    {%- when 'heart' -%}<g class="skilk-ico__heart"><path d="M12 21s-7-4.4-9.4-9A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9.4 6c-2.4 4.6-9.4 9-9.4 9z"/></g>
+    {%- when 'leaf' -%}<g class="skilk-ico__leaf"><path d="M11 20A7 7 0 0 1 4 13C4 8 9 4 20 4c0 11-4 16-9 16z"/><path d="M5 19c4-6 8-8 12-9"/></g>
+    {%- when 'no' -%}<g class="skilk-ico__motion"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></g>
+    {%- when 'no-drop' -%}<g class="skilk-ico__motion"><path d="M9.5 6V4h5v2M8 7h8a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8a1 1 0 0 1 1-1Z"/><path d="M5 4l14 16"/></g>
+    {%- when 'trophy' -%}<g class="skilk-ico__motion"><path d="M8 4h8v4c0 3-1.7 5-4 5S8 11 8 8V4Zm0 2H5v1c0 2.5 1.3 4 4 4m7-5h3v1c0 2.5-1.3 4-4 4M12 13v4m-4 3h8m-6-3h4"/></g>
+    {%- when 'clock' -%}<circle cx="12" cy="12" r="9"/><path class="skilk-ico__hands" d="M12 7v5l3 2"/>
+    {%- when 'bulb' -%}<g class="skilk-ico__motion"><path d="M9.5 18h5"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3z"/></g>
+    {%- when 'compass' -%}<circle cx="12" cy="12" r="9"/><g class="skilk-ico__needle"><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></g>
+    {%- when 'sparkle' -%}<g class="skilk-ico__spark"><path d="M11 3c.6 4.5 2.5 6.4 7 7-4.5.6-6.4 2.5-7 7-.6-4.5-2.5-6.4-7-7 4.5-.6 6.4-2.5 7-7Z"/><path d="M19 15v4m-2-2h4"/></g>
+    {%- when 'bell' -%}<g class="skilk-ico__bell"><path d="M6 16h12l-1.5-2V9a4.5 4.5 0 0 0-9 0v5L6 16Zm4 2a2 2 0 0 0 4 0"/></g><path d="M12 3v1.5"/>
+    {%- when 'search' -%}<g class="skilk-ico__search-lens"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></g>
+    {%- when 'bag' -%}<g class="skilk-ico__bag-handle"><path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></g>
+    {%- when 'user' -%}<circle class="skilk-ico__user-head" cx="12" cy="8" r="3.5"/><path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6"/>
+    {%- when 'check' -%}<path d="m5 12 4.5 4.5L19 7"/>
+    {%- when 'close' -%}<g class="skilk-ico__close"><path d="m5 5 14 14M19 5 5 19"/></g>
+    {%- when 'menu' -%}<path class="skilk-ico__menu-top" d="M4 6h16"/><path class="skilk-ico__menu-middle" d="M4 12h16"/><path class="skilk-ico__menu-bottom" d="M4 18h16"/>
+    {%- when 'plus' -%}<path d="M12 5v14M5 12h14"/>
+    {%- when 'minus' -%}<path d="M5 12h14"/>
+    {%- when 'arrow-left' -%}<path d="M19 12H5m6-6-6 6 6 6"/>
+    {%- when 'arrow-right' -%}<path d="M5 12h14m-6-6 6 6-6 6"/>
+    {%- when 'chevron-down' -%}<path d="m6 9 6 6 6-6"/>
+    {%- when 'shield' -%}<path d="M12 3 19 6v5c0 4.5-2.8 7.8-7 10-4.2-2.2-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/>
+    {%- when 'sun' -%}<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/>
+    {%- when 'moon' -%}<path d="M19 15.4A8 8 0 0 1 8.6 5a8 8 0 1 0 10.4 10.4Z"/>
+    {%- when 'parcel' -%}<path d="m4 7 8-4 8 4v10l-8 4-8-4V7Zm0 0 8 4 8-4m-8 4v10M8 5l8 4"/>
+    {%- when 'return' -%}<path d="M5 9h9a5 5 0 1 1 0 10H9M9 5 5 9l4 4"/>
+    {%- when 'recycle' -%}<path d="m9 6 2-3h2l2 3m-2-1 2 1 .5-2M18 10l2 3-1 2h-3m2-2 1 2 1-1M8 18H5l-1-2 2-3m0 2v-2l-2 .5M8 18h6m-6-2v2l1.5 1.5"/>
+    {%- when 'wipe' -%}<path d="M5 8h14l1 11H4L5 8Zm4 0c0-2 1-3 3-3s3 1 3 3M8 13h8m-7 3h6"/>
+    {%- when 'flask' -%}<path d="M9 3h6m-5 0v6l-5 8.5A2.3 2.3 0 0 0 7 21h10a2.3 2.3 0 0 0 2-3.5L14 9V3M7.5 16h9"/>
+    {%- when 'molecule' -%}<circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="7" r="2"/><circle cx="19" cy="7" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="m6.6 8.2 3.3 2.3m4.2 0 3.3-2.3M10.3 14 7.4 17.4m6.3-3.4 2.9 3.4"/>
+    {%- when 'star' -%}<path d="m12 3 2.7 5.5 6 .9-4.4 4.3 1 6.1-5.3-2.9-5.3 2.9 1-6.1-4.4-4.3 6-.9L12 3Z"/>
+    {%- when 'info' -%}<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>
+    {%- when 'globe' -%}<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 2.5 4 5.5 4 9s-1 6.5-4 9c-3-2.5-4-5.5-4-9s1-6.5 4-9Z"/>
+    {%- when 'lock' -%}<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>
+    {%- else -%}<path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/>
+  {%- endcase -%}
+</svg>

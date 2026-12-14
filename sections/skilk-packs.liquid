@@ -1,0 +1,132 @@
+<script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'skilk-pack-purchase.js' | asset_url }}" defer="defer"></script>
+{% render 'skilk-style-settings', section: section, component: 'home-packs' %}
+{% render 'skilk-style-settings', section: section, component: 'home-editorial' %}
+<section class="skilk-packs" id="choose" aria-label="{{ section.settings.heading | replace: '<br>', ' ' | strip_html | escape }}">
+  <div class="skilk-packs__inner">
+    <div class="skilk-packs__head">
+      {%- if section.settings.eyebrow != blank -%}
+        <span class="skilk-eyebrow">{{ section.settings.eyebrow }}</span>
+      {%- endif -%}
+      <h2 class="skilk-packs__title">{{ section.settings.heading | remove: '<p>' | remove: '</p>' }}</h2>
+    </div>
+    <div class="skilk-packs__grid">{% content_for 'blocks' %}</div>
+  </div>
+</section>
+
+
+
+{% schema %}
+{
+  "name": "Skilk Packs",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Choose your pack"
+    },
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "<p>One duo. Pick your pace.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Layout and spacing"
+    },
+    {
+      "type": "range",
+      "id": "image_height",
+      "label": "Pack image height",
+      "min": 180,
+      "max": 320,
+      "step": 10,
+      "unit": "px",
+      "default": 240
+    },
+    {
+      "type": "range",
+      "id": "mobile_image_height",
+      "label": "Mobile pack image height",
+      "min": 180,
+      "max": 320,
+      "step": 10,
+      "unit": "px",
+      "default": 220
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Heading size",
+      "min": 24,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 42
+    },
+    {
+      "type": "range",
+      "id": "mobile_title_size",
+      "label": "Mobile heading size",
+      "min": 24,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile top spacing",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom spacing",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    }
+  ],
+  "blocks": [
+    {
+      "type": "skilk-pack-card"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Skilk Packs"
+    }
+  ]
+}
+{% endschema %}

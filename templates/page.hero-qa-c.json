@@ -1,0 +1,81 @@
+{
+  "sections": {
+    "hero": {
+      "type": "skilk-hero",
+      "blocks": {
+        "p1": {
+          "type": "skilk-proof",
+          "settings": {
+            "label": "Made in Korea",
+            "icon": "pin"
+          },
+          "blocks": {}
+        },
+        "p2": {
+          "type": "skilk-proof",
+          "settings": {
+            "label": "SAFE FOR SENSITIVE SKIN",
+            "icon": "leaf"
+          },
+          "blocks": {}
+        },
+        "p3": {
+          "type": "skilk-proof",
+          "settings": {
+            "label": "Travel-ready",
+            "icon": "plane"
+          },
+          "blocks": {}
+        },
+        "p4": {
+          "type": "skilk-proof",
+          "settings": {
+            "label": "Cruelty-free",
+            "icon": "heart"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "settings": {
+        "layout": "split-left",
+        "desktop_image": "shopify://shop_images/expandedpickleball.jpg",
+        "mobile_image": "shopify://shop_images/IMG_2795.heic",
+        "narrow_image_width": 760,
+        "desktop_image_position": "auto",
+        "mobile_image_position": "auto",
+        "overlay_opacity": 80,
+        "heading": "<p>Your full<br/>skincare routine,<br/>now on the go.</p>",
+        "subheading": "A two-step Korean skincare system for after workout, long travel days, late nights, and every no-sink moment when you need a refresh.",
+        "cta1_label": "Shop the complete duo",
+        "cta1_link": "#choose",
+        "cta1_variant": "cobalt",
+        "cta2_label": "See how it works",
+        "cta2_link": "#system",
+        "proof_text": "Two steps. No sink.",
+        "show_starting_price": true,
+        "desktop_content_position": "bottom-right",
+        "desktop_height": 480,
+        "desktop_content_width": 280,
+        "desktop_heading_size": 80,
+        "mobile_layout": "text-first",
+        "mobile_content_position": "center-center",
+        "custom_mobile_text": true,
+        "mobile_heading": "<p>Two steps.<br>Ready for your day.</p>",
+        "mobile_subheading": "Mobile wording can be different from the desktop story.",
+        "mobile_cta1_label": "Find your pack",
+        "mobile_cta2_label": "Meet the duo",
+        "mobile_show_secondary": false,
+        "mobile_show_proof": false
+      }
+    }
+  },
+  "order": [
+    "hero"
+  ]
+}

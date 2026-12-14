@@ -1,0 +1,1204 @@
+{% render 'skilk-style-settings', section: section, component: 'home-editorial' %}
+{% render 'skilk-style-settings', section: section, component: 'home-formula' %}
+<script src="{{ 'skilk-ingredient-list.js' | asset_url }}" defer="defer"></script>
+<section class="skilk-formula" id="formula" aria-label="{{ section.settings.heading | replace: '<br>', ' ' | strip_html | escape }}">
+  <div class="skilk-formula__head">
+    <div>
+      {%- if section.settings.eyebrow != blank -%}
+        <span class="skilk-eyebrow">{{ section.settings.eyebrow }}</span>
+      {%- endif -%}
+      <h2 class="skilk-formula__title">{{ section.settings.heading | remove: '<p>' | remove: '</p>' }}</h2>
+    </div>
+    {%- if section.settings.lead != blank -%}
+      <div><p class="skilk-formula__lead">{{ section.settings.lead }}</p>
+      {%- if section.settings.cta_label != blank -%}<a class="skilk-text-link" href="{{ section.settings.cta_link }}">{{ section.settings.cta_label }} →</a>{%- endif -%}</div>
+    {%- endif -%}
+  </div>
+
+  <div class="skilk-formula__body">
+    <skilk-ingredient-list class="skilk-formula__ings" data-visible-count="{{ section.settings.visible_ingredients | default: 4 }}">
+      <div id="SkilkIngredients-{{ section.id }}" data-ingredient-rows>{% content_for 'blocks' %}</div>
+      {%- if section.settings.ingredients_more_label != blank -%}
+        <button class="skilk-text-link skilk-formula__toggle" type="button" data-ingredient-toggle aria-expanded="false" aria-controls="SkilkIngredients-{{ section.id }}" hidden>
+          <span data-ingredient-more>{{ section.settings.ingredients_more_label | escape }}</span>
+          <span data-ingredient-less hidden>{{ section.settings.ingredients_less_label | default: section.settings.ingredients_more_label | escape }}</span>
+          <svg class="skilk-formula__toggle-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      {%- endif -%}
+    </skilk-ingredient-list>
+
+    <div class="skilk-formula__standards">
+      {%- for i in (1..6) -%}
+        {%- assign lkey = 'std' | append: i | append: '_label' -%}
+        {%- assign ikey = 'std' | append: i | append: '_icon' -%}
+        {%- assign lbl = section.settings[lkey] -%}
+        {%- if lbl != blank -%}
+          <div class="skilk-std">
+            <span class="skilk-std__ic">{% render 'skilk-icon', name: section.settings[ikey] %}</span>
+            <span class="skilk-std__l">{{ lbl }}</span>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+
+
+{% schema %}
+{
+  "name": "Skilk Formulation",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Clean ingredients · Korean formulation"
+    },
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "<p>Skincare that works. Standards that matter.</p>"
+    },
+    {
+      "type": "text",
+      "id": "lead",
+      "label": "Lead",
+      "default": "Thoughtfully formulated in Korea — fragrance-free, and made for real skin and real life."
+    },
+    {
+      "type": "header",
+      "content": "Ingredient list"
+    },
+    {
+      "type": "range",
+      "id": "visible_ingredients",
+      "label": "Ingredients shown before expanding",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 4,
+      "info": "Drag ingredient blocks to choose which appear first."
+    },
+    {
+      "type": "text",
+      "id": "ingredients_more_label",
+      "label": "Expand label",
+      "default": "See more"
+    },
+    {
+      "type": "text",
+      "id": "ingredients_less_label",
+      "label": "Collapse label",
+      "default": "See less"
+    },
+    {
+      "type": "header",
+      "content": "Standards icon colors"
+    },
+    {
+      "type": "color",
+      "id": "icon_background",
+      "label": "Icon circle color",
+      "info": "Clear to use the shared brand cobalt."
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon color",
+      "info": "Clear to use the shared light color."
+    },
+    {
+      "type": "header",
+      "content": "Clean standards (right column)"
+    },
+    {
+      "type": "text",
+      "id": "std1_label",
+      "label": "Standard 1",
+      "default": "Fragrance-free"
+    },
+    {
+      "type": "select",
+      "id": "std1_icon",
+      "label": "Icon 1",
+      "default": "no-drop",
+      "options": [
+        {
+          "value": "pin",
+          "label": "Location pin"
+        },
+        {
+          "value": "drop",
+          "label": "Drop"
+        },
+        {
+          "value": "plane",
+          "label": "Plane"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "no",
+          "label": "Circle / slash"
+        },
+        {
+          "value": "no-drop",
+          "label": "Bottle / slash"
+        },
+        {
+          "value": "trophy",
+          "label": "Trophy"
+        },
+        {
+          "value": "clock",
+          "label": "Clock"
+        },
+        {
+          "value": "bulb",
+          "label": "Lightbulb"
+        },
+        {
+          "value": "compass",
+          "label": "Compass"
+        },
+        {
+          "value": "sparkle",
+          "label": "Sparkle"
+        },
+        {
+          "value": "bell",
+          "label": "Bell"
+        },
+        {
+          "value": "search",
+          "label": "Search"
+        },
+        {
+          "value": "bag",
+          "label": "Bag"
+        },
+        {
+          "value": "user",
+          "label": "User"
+        },
+        {
+          "value": "check",
+          "label": "Check"
+        },
+        {
+          "value": "close",
+          "label": "Close"
+        },
+        {
+          "value": "menu",
+          "label": "Menu"
+        },
+        {
+          "value": "plus",
+          "label": "Plus"
+        },
+        {
+          "value": "minus",
+          "label": "Minus"
+        },
+        {
+          "value": "arrow-left",
+          "label": "Arrow left"
+        },
+        {
+          "value": "arrow-right",
+          "label": "Arrow right"
+        },
+        {
+          "value": "chevron-down",
+          "label": "Chevron down"
+        },
+        {
+          "value": "shield",
+          "label": "Shield"
+        },
+        {
+          "value": "sun",
+          "label": "Sun"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
+        },
+        {
+          "value": "parcel",
+          "label": "Parcel"
+        },
+        {
+          "value": "return",
+          "label": "Return arrow"
+        },
+        {
+          "value": "recycle",
+          "label": "Recycle"
+        },
+        {
+          "value": "wipe",
+          "label": "Wipe"
+        },
+        {
+          "value": "flask",
+          "label": "Flask"
+        },
+        {
+          "value": "molecule",
+          "label": "Molecule"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "info",
+          "label": "Info"
+        },
+        {
+          "value": "globe",
+          "label": "Globe"
+        },
+        {
+          "value": "lock",
+          "label": "Lock"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "std2_label",
+      "label": "Standard 2",
+      "default": "No parabens"
+    },
+    {
+      "type": "select",
+      "id": "std2_icon",
+      "label": "Icon 2",
+      "default": "no",
+      "options": [
+        {
+          "value": "pin",
+          "label": "Location pin"
+        },
+        {
+          "value": "drop",
+          "label": "Drop"
+        },
+        {
+          "value": "plane",
+          "label": "Plane"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "no",
+          "label": "Circle / slash"
+        },
+        {
+          "value": "no-drop",
+          "label": "Bottle / slash"
+        },
+        {
+          "value": "trophy",
+          "label": "Trophy"
+        },
+        {
+          "value": "clock",
+          "label": "Clock"
+        },
+        {
+          "value": "bulb",
+          "label": "Lightbulb"
+        },
+        {
+          "value": "compass",
+          "label": "Compass"
+        },
+        {
+          "value": "sparkle",
+          "label": "Sparkle"
+        },
+        {
+          "value": "bell",
+          "label": "Bell"
+        },
+        {
+          "value": "search",
+          "label": "Search"
+        },
+        {
+          "value": "bag",
+          "label": "Bag"
+        },
+        {
+          "value": "user",
+          "label": "User"
+        },
+        {
+          "value": "check",
+          "label": "Check"
+        },
+        {
+          "value": "close",
+          "label": "Close"
+        },
+        {
+          "value": "menu",
+          "label": "Menu"
+        },
+        {
+          "value": "plus",
+          "label": "Plus"
+        },
+        {
+          "value": "minus",
+          "label": "Minus"
+        },
+        {
+          "value": "arrow-left",
+          "label": "Arrow left"
+        },
+        {
+          "value": "arrow-right",
+          "label": "Arrow right"
+        },
+        {
+          "value": "chevron-down",
+          "label": "Chevron down"
+        },
+        {
+          "value": "shield",
+          "label": "Shield"
+        },
+        {
+          "value": "sun",
+          "label": "Sun"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
+        },
+        {
+          "value": "parcel",
+          "label": "Parcel"
+        },
+        {
+          "value": "return",
+          "label": "Return arrow"
+        },
+        {
+          "value": "recycle",
+          "label": "Recycle"
+        },
+        {
+          "value": "wipe",
+          "label": "Wipe"
+        },
+        {
+          "value": "flask",
+          "label": "Flask"
+        },
+        {
+          "value": "molecule",
+          "label": "Molecule"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "info",
+          "label": "Info"
+        },
+        {
+          "value": "globe",
+          "label": "Globe"
+        },
+        {
+          "value": "lock",
+          "label": "Lock"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "std3_label",
+      "label": "Standard 3",
+      "default": "No phenoxyethanol"
+    },
+    {
+      "type": "select",
+      "id": "std3_icon",
+      "label": "Icon 3",
+      "default": "no",
+      "options": [
+        {
+          "value": "pin",
+          "label": "Location pin"
+        },
+        {
+          "value": "drop",
+          "label": "Drop"
+        },
+        {
+          "value": "plane",
+          "label": "Plane"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "no",
+          "label": "Circle / slash"
+        },
+        {
+          "value": "no-drop",
+          "label": "Bottle / slash"
+        },
+        {
+          "value": "trophy",
+          "label": "Trophy"
+        },
+        {
+          "value": "clock",
+          "label": "Clock"
+        },
+        {
+          "value": "bulb",
+          "label": "Lightbulb"
+        },
+        {
+          "value": "compass",
+          "label": "Compass"
+        },
+        {
+          "value": "sparkle",
+          "label": "Sparkle"
+        },
+        {
+          "value": "bell",
+          "label": "Bell"
+        },
+        {
+          "value": "search",
+          "label": "Search"
+        },
+        {
+          "value": "bag",
+          "label": "Bag"
+        },
+        {
+          "value": "user",
+          "label": "User"
+        },
+        {
+          "value": "check",
+          "label": "Check"
+        },
+        {
+          "value": "close",
+          "label": "Close"
+        },
+        {
+          "value": "menu",
+          "label": "Menu"
+        },
+        {
+          "value": "plus",
+          "label": "Plus"
+        },
+        {
+          "value": "minus",
+          "label": "Minus"
+        },
+        {
+          "value": "arrow-left",
+          "label": "Arrow left"
+        },
+        {
+          "value": "arrow-right",
+          "label": "Arrow right"
+        },
+        {
+          "value": "chevron-down",
+          "label": "Chevron down"
+        },
+        {
+          "value": "shield",
+          "label": "Shield"
+        },
+        {
+          "value": "sun",
+          "label": "Sun"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
+        },
+        {
+          "value": "parcel",
+          "label": "Parcel"
+        },
+        {
+          "value": "return",
+          "label": "Return arrow"
+        },
+        {
+          "value": "recycle",
+          "label": "Recycle"
+        },
+        {
+          "value": "wipe",
+          "label": "Wipe"
+        },
+        {
+          "value": "flask",
+          "label": "Flask"
+        },
+        {
+          "value": "molecule",
+          "label": "Molecule"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "info",
+          "label": "Info"
+        },
+        {
+          "value": "globe",
+          "label": "Globe"
+        },
+        {
+          "value": "lock",
+          "label": "Lock"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "std4_label",
+      "label": "Standard 4",
+      "default": "Vegan"
+    },
+    {
+      "type": "select",
+      "id": "std4_icon",
+      "label": "Icon 4",
+      "default": "leaf",
+      "options": [
+        {
+          "value": "pin",
+          "label": "Location pin"
+        },
+        {
+          "value": "drop",
+          "label": "Drop"
+        },
+        {
+          "value": "plane",
+          "label": "Plane"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "no",
+          "label": "Circle / slash"
+        },
+        {
+          "value": "no-drop",
+          "label": "Bottle / slash"
+        },
+        {
+          "value": "trophy",
+          "label": "Trophy"
+        },
+        {
+          "value": "clock",
+          "label": "Clock"
+        },
+        {
+          "value": "bulb",
+          "label": "Lightbulb"
+        },
+        {
+          "value": "compass",
+          "label": "Compass"
+        },
+        {
+          "value": "sparkle",
+          "label": "Sparkle"
+        },
+        {
+          "value": "bell",
+          "label": "Bell"
+        },
+        {
+          "value": "search",
+          "label": "Search"
+        },
+        {
+          "value": "bag",
+          "label": "Bag"
+        },
+        {
+          "value": "user",
+          "label": "User"
+        },
+        {
+          "value": "check",
+          "label": "Check"
+        },
+        {
+          "value": "close",
+          "label": "Close"
+        },
+        {
+          "value": "menu",
+          "label": "Menu"
+        },
+        {
+          "value": "plus",
+          "label": "Plus"
+        },
+        {
+          "value": "minus",
+          "label": "Minus"
+        },
+        {
+          "value": "arrow-left",
+          "label": "Arrow left"
+        },
+        {
+          "value": "arrow-right",
+          "label": "Arrow right"
+        },
+        {
+          "value": "chevron-down",
+          "label": "Chevron down"
+        },
+        {
+          "value": "shield",
+          "label": "Shield"
+        },
+        {
+          "value": "sun",
+          "label": "Sun"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
+        },
+        {
+          "value": "parcel",
+          "label": "Parcel"
+        },
+        {
+          "value": "return",
+          "label": "Return arrow"
+        },
+        {
+          "value": "recycle",
+          "label": "Recycle"
+        },
+        {
+          "value": "wipe",
+          "label": "Wipe"
+        },
+        {
+          "value": "flask",
+          "label": "Flask"
+        },
+        {
+          "value": "molecule",
+          "label": "Molecule"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "info",
+          "label": "Info"
+        },
+        {
+          "value": "globe",
+          "label": "Globe"
+        },
+        {
+          "value": "lock",
+          "label": "Lock"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "std5_label",
+      "label": "Standard 5",
+      "default": "Cruelty-free"
+    },
+    {
+      "type": "select",
+      "id": "std5_icon",
+      "label": "Icon 5",
+      "default": "heart",
+      "options": [
+        {
+          "value": "pin",
+          "label": "Location pin"
+        },
+        {
+          "value": "drop",
+          "label": "Drop"
+        },
+        {
+          "value": "plane",
+          "label": "Plane"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "no",
+          "label": "Circle / slash"
+        },
+        {
+          "value": "no-drop",
+          "label": "Bottle / slash"
+        },
+        {
+          "value": "trophy",
+          "label": "Trophy"
+        },
+        {
+          "value": "clock",
+          "label": "Clock"
+        },
+        {
+          "value": "bulb",
+          "label": "Lightbulb"
+        },
+        {
+          "value": "compass",
+          "label": "Compass"
+        },
+        {
+          "value": "sparkle",
+          "label": "Sparkle"
+        },
+        {
+          "value": "bell",
+          "label": "Bell"
+        },
+        {
+          "value": "search",
+          "label": "Search"
+        },
+        {
+          "value": "bag",
+          "label": "Bag"
+        },
+        {
+          "value": "user",
+          "label": "User"
+        },
+        {
+          "value": "check",
+          "label": "Check"
+        },
+        {
+          "value": "close",
+          "label": "Close"
+        },
+        {
+          "value": "menu",
+          "label": "Menu"
+        },
+        {
+          "value": "plus",
+          "label": "Plus"
+        },
+        {
+          "value": "minus",
+          "label": "Minus"
+        },
+        {
+          "value": "arrow-left",
+          "label": "Arrow left"
+        },
+        {
+          "value": "arrow-right",
+          "label": "Arrow right"
+        },
+        {
+          "value": "chevron-down",
+          "label": "Chevron down"
+        },
+        {
+          "value": "shield",
+          "label": "Shield"
+        },
+        {
+          "value": "sun",
+          "label": "Sun"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
+        },
+        {
+          "value": "parcel",
+          "label": "Parcel"
+        },
+        {
+          "value": "return",
+          "label": "Return arrow"
+        },
+        {
+          "value": "recycle",
+          "label": "Recycle"
+        },
+        {
+          "value": "wipe",
+          "label": "Wipe"
+        },
+        {
+          "value": "flask",
+          "label": "Flask"
+        },
+        {
+          "value": "molecule",
+          "label": "Molecule"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "info",
+          "label": "Info"
+        },
+        {
+          "value": "globe",
+          "label": "Globe"
+        },
+        {
+          "value": "lock",
+          "label": "Lock"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "std6_label",
+      "label": "Standard 6 (optional)"
+    },
+    {
+      "type": "select",
+      "id": "std6_icon",
+      "label": "Icon 6",
+      "default": "drop",
+      "options": [
+        {
+          "value": "pin",
+          "label": "Location pin"
+        },
+        {
+          "value": "drop",
+          "label": "Drop"
+        },
+        {
+          "value": "plane",
+          "label": "Plane"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "no",
+          "label": "Circle / slash"
+        },
+        {
+          "value": "no-drop",
+          "label": "Bottle / slash"
+        },
+        {
+          "value": "trophy",
+          "label": "Trophy"
+        },
+        {
+          "value": "clock",
+          "label": "Clock"
+        },
+        {
+          "value": "bulb",
+          "label": "Lightbulb"
+        },
+        {
+          "value": "compass",
+          "label": "Compass"
+        },
+        {
+          "value": "sparkle",
+          "label": "Sparkle"
+        },
+        {
+          "value": "bell",
+          "label": "Bell"
+        },
+        {
+          "value": "search",
+          "label": "Search"
+        },
+        {
+          "value": "bag",
+          "label": "Bag"
+        },
+        {
+          "value": "user",
+          "label": "User"
+        },
+        {
+          "value": "check",
+          "label": "Check"
+        },
+        {
+          "value": "close",
+          "label": "Close"
+        },
+        {
+          "value": "menu",
+          "label": "Menu"
+        },
+        {
+          "value": "plus",
+          "label": "Plus"
+        },
+        {
+          "value": "minus",
+          "label": "Minus"
+        },
+        {
+          "value": "arrow-left",
+          "label": "Arrow left"
+        },
+        {
+          "value": "arrow-right",
+          "label": "Arrow right"
+        },
+        {
+          "value": "chevron-down",
+          "label": "Chevron down"
+        },
+        {
+          "value": "shield",
+          "label": "Shield"
+        },
+        {
+          "value": "sun",
+          "label": "Sun"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
+        },
+        {
+          "value": "parcel",
+          "label": "Parcel"
+        },
+        {
+          "value": "return",
+          "label": "Return arrow"
+        },
+        {
+          "value": "recycle",
+          "label": "Recycle"
+        },
+        {
+          "value": "wipe",
+          "label": "Wipe"
+        },
+        {
+          "value": "flask",
+          "label": "Flask"
+        },
+        {
+          "value": "molecule",
+          "label": "Molecule"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "info",
+          "label": "Info"
+        },
+        {
+          "value": "globe",
+          "label": "Globe"
+        },
+        {
+          "value": "lock",
+          "label": "Lock"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Story link label"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "Story link"
+    },
+    {
+      "type": "header",
+      "content": "Layout and spacing"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Heading size",
+      "min": 24,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 42
+    },
+    {
+      "type": "range",
+      "id": "mobile_title_size",
+      "label": "Mobile heading size",
+      "min": 24,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile top spacing",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom spacing",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    }
+  ],
+  "blocks": [
+    {
+      "type": "skilk-ingredient"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Skilk Formulation",
+      "blocks": [
+        {
+          "type": "skilk-ingredient",
+          "settings": {
+            "name": "Niacinamide",
+            "benefit": "Supports a healthier-looking barrier"
+          }
+        },
+        {
+          "type": "skilk-ingredient",
+          "settings": {
+            "name": "Sodium Hyaluronate",
+            "benefit": "Lightweight, lasting hydration"
+          }
+        },
+        {
+          "type": "skilk-ingredient",
+          "settings": {
+            "name": "Centella",
+            "benefit": "Helps soothe and comfort skin"
+          }
+        },
+        {
+          "type": "skilk-ingredient",
+          "settings": {
+            "name": "Heartleaf & Mugwort",
+            "benefit": "Help soothe skin that reacts easily"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

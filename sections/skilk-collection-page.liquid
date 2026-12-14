@@ -1,0 +1,642 @@
+{%- liquid
+  assign sort_by = collection.sort_by | default: collection.default_sort_by
+-%}
+<section
+  id="SkilkCollection-{{ section.id }}"
+  class="skilk-collection{% if section.settings.show_image_box %} skilk-collection--image-box{% endif %}"
+>
+  <div class="skilk-collection__inner">
+    <!-- =========================
+         COLLECTION INTRO
+    ========================== -->
+    <header class="skilk-collection__header">
+      <div class="skilk-collection__eyebrow">
+        <span class="skilk-collection__star skilk-collection__star--gold">✦</span>
+        <span>
+          {% if collection.handle == 'all' %}{{ 'skilk.brand.choose' | t }}{% else %}{{ section.settings.eyebrow }}{% endif %}
+        </span>
+        <span class="skilk-collection__star skilk-collection__star--blue">✦</span>
+      </div>
+      <h1 class="skilk-collection__title">
+        {% if collection.handle == 'all' %}{{ 'skilk.brand.duo' | t }}{% else %}{{ collection.title | default: section.settings.fallback_title }}{% endif %}
+      </h1>
+      <div class="skilk-collection__subtitle">
+        {{ section.settings.subtitle | newline_to_br }}
+      </div>
+    </header>
+    <!-- =========================
+         FILTER + SORT
+    ========================== -->
+    <form
+      class="skilk-collection__toolbar"
+      action="{{ collection.url }}"
+      method="get"
+    >
+      <!-- FILTERS -->
+      <div class="skilk-collection__filters">
+        <span class="skilk-collection__toolbar-label">
+          Filter:
+        </span>
+        {%- for filter in collection.filters -%}
+          {%- if filter.type == 'boolean' or filter.label contains 'Availability' -%}
+            <details class="skilk-filter">
+              <summary>
+                <span>{{ filter.label }}</span>
+                <svg
+                  viewBox="0 0 10 6"
+                  aria-hidden="true"
+                  class="skilk-chevron"
+                >
+                  <path
+                    d="M1 1l4 4 4-4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.2"
+                  />
+                </svg>
+              </summary>
+              <div class="skilk-filter__dropdown">
+                {%- for value in filter.values -%}
+                  <label class="skilk-filter__option">
+                    <input
+                      type="checkbox"
+                      aria-label="{{ value.label | escape }}"
+                      name="{{ value.param_name }}"
+                      value="{{ value.value }}"
+                      {% if value.active %}checked{% endif %}
+                      onchange="this.form.submit()"
+                    >
+                    <span>
+                      {{ value.label }}
+                    </span>
+                  </label>
+                {%- endfor -%}
+              </div>
+            </details>
+          {%- elsif filter.type == 'price_range' -%}
+            <details class="skilk-filter">
+              <summary>
+                <span>Price</span>
+                <svg
+                  viewBox="0 0 10 6"
+                  aria-hidden="true"
+                  class="skilk-chevron"
+                >
+                  <path
+                    d="M1 1l4 4 4-4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.2"
+                  />
+                </svg>
+              </summary>
+              <div class="skilk-filter__dropdown skilk-filter__dropdown--price">
+                <label>
+                  <span>Min</span>
+                  <input
+                    type="number"
+                    name="{{ filter.min_value.param_name }}"
+                    value="{% if filter.min_value.value %}{{ filter.min_value.value | money_without_currency | replace: ',', '' }}{% endif %}"
+                    min="0"
+                    placeholder="0"
+                  >
+                </label>
+                <label>
+                  <span>Max</span>
+                  <input
+                    type="number"
+                    name="{{ filter.max_value.param_name }}"
+                    value="{% if filter.max_value.value %}{{ filter.max_value.value | money_without_currency | replace: ',', '' }}{% endif %}"
+                    min="0"
+                    placeholder="{{ filter.range_max | money_without_currency | replace: ',', '' }}"
+                  >
+                </label>
+                <button type="submit">
+                  Apply
+                </button>
+              </div>
+            </details>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+      <!-- SORT -->
+      <div class="skilk-collection__sorting">
+        <label
+          for="SkilkSort-{{ section.id }}"
+          class="skilk-collection__toolbar-label"
+        >
+          Sort by:
+        </label>
+        <select
+          id="SkilkSort-{{ section.id }}"
+          class="skilk-sort"
+          name="sort_by"
+          onchange="this.form.submit()"
+        >
+          {%- for option in collection.sort_options -%}
+            <option
+              value="{{ option.value | escape }}"
+              {% if option.value == sort_by %}selected{% endif %}
+            >
+              {{ option.name | escape }}
+            </option>
+          {%- endfor -%}
+        </select>
+        <span class="skilk-collection__count">
+          {{ collection.products_count }}
+          {% if collection.products_count == 1 %}
+            product
+          {% else %}
+            products
+          {% endif %}
+        </span>
+      </div>
+    </form>
+    <!-- =========================
+         PRODUCTS
+    ========================== -->
+    <div class="skilk-products">
+{%- for product in collection.products limit: 3 -%}
+{%- render 'skilk-collection-card', product: product, index: forloop.index -%}
+      {%- else -%}
+        <div class="skilk-collection__empty">
+          No products found.
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+{%- render 'skilk-collection-styles', sec: section -%}
+
+
+{% schema %}
+{
+  "name": "SKILK Collection",
+  "tag": "section",
+  "class": "skilk-collection-section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "use_brand_palette",
+      "label": "Use shared brand palette",
+      "default": true,
+      "info": "Disable to use the custom section and image-box background colors below."
+    },
+    {
+      "type": "header",
+      "content": "Collection heading"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Top label",
+      "default": "OUR COLLECTION"
+    },
+    {
+      "type": "text",
+      "id": "fallback_title",
+      "label": "Fallback title",
+      "default": "Products"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "High-performance skincare.\nMade in Korea. Formulated for real results."
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Desktop title size",
+      "min": 40,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 76
+    },
+    {
+      "type": "range",
+      "id": "subtitle_size",
+      "label": "Desktop subtitle size",
+      "min": 12,
+      "max": 26,
+      "step": 1,
+      "unit": "px",
+      "default": 17
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_size",
+      "label": "Desktop top label size",
+      "min": 8,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_spacing",
+      "label": "Space below top label",
+      "min": 5,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "subtitle_spacing",
+      "label": "Space above subtitle",
+      "min": 5,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 26
+    },
+    {
+      "type": "range",
+      "id": "header_bottom_spacing",
+      "label": "Space below heading",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "header",
+      "content": "Image box"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image_box",
+      "label": "Show image background box",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "image_box_background",
+      "label": "Image box background",
+      "default": "#F7F7F7"
+    },
+    {
+      "type": "range",
+      "id": "image_box_radius",
+      "label": "Image box corner radius",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "desktop_image_box_height",
+      "label": "Desktop image box height",
+      "min": 300,
+      "max": 750,
+      "step": 10,
+      "unit": "px",
+      "default": 500
+    },
+    {
+      "type": "range",
+      "id": "desktop_image_width",
+      "label": "Desktop image max width",
+      "min": 40,
+      "max": 100,
+      "step": 2,
+      "unit": "%",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "desktop_image_height",
+      "label": "Desktop image max height",
+      "min": 40,
+      "max": 100,
+      "step": 2,
+      "unit": "%",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "product_1_scale",
+      "label": "Product 1 scale",
+      "min": 50,
+      "max": 120,
+      "step": 2,
+      "unit": "%",
+      "default": 86
+    },
+    {
+      "type": "range",
+      "id": "product_2_scale",
+      "label": "Product 2 scale",
+      "min": 50,
+      "max": 120,
+      "step": 2,
+      "unit": "%",
+      "default": 86
+    },
+    {
+      "type": "header",
+      "content": "Mobile images"
+    },
+    {
+      "type": "range",
+      "id": "mobile_image_box_height",
+      "label": "Mobile image box height",
+      "min": 220,
+      "max": 600,
+      "step": 10,
+      "unit": "px",
+      "default": 380
+    },
+    {
+      "type": "range",
+      "id": "mobile_image_width",
+      "label": "Mobile image max width",
+      "min": 40,
+      "max": 100,
+      "step": 2,
+      "unit": "%",
+      "default": 90
+    },
+    {
+      "type": "range",
+      "id": "mobile_image_height",
+      "label": "Mobile image max height",
+      "min": 40,
+      "max": 100,
+      "step": 2,
+      "unit": "%",
+      "default": 90
+    },
+    {
+      "type": "range",
+      "id": "mobile_product_1_scale",
+      "label": "Mobile product 1 scale",
+      "min": 50,
+      "max": 120,
+      "step": 2,
+      "unit": "%",
+      "default": 84
+    },
+    {
+      "type": "range",
+      "id": "mobile_product_2_scale",
+      "label": "Mobile product 2 scale",
+      "min": 50,
+      "max": 120,
+      "step": 2,
+      "unit": "%",
+      "default": 84
+    },
+    {
+      "type": "range",
+      "id": "tablet_image_box_height",
+      "label": "Tablet image box height",
+      "min": 260,
+      "max": 600,
+      "step": 10,
+      "unit": "px",
+      "default": 420
+    },
+    {
+      "type": "header",
+      "content": "Product text"
+    },
+    {
+      "type": "range",
+      "id": "label_size",
+      "label": "Gold label size",
+      "min": 8,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 11
+    },
+    {
+      "type": "range",
+      "id": "product_title_size",
+      "label": "Product title size",
+      "min": 18,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 27
+    },
+    {
+      "type": "range",
+      "id": "description_size",
+      "label": "Description size",
+      "min": 11,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "price_size",
+      "label": "Price size",
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "product_text_spacing",
+      "label": "Space below image",
+      "min": 5,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Mobile text"
+    },
+    {
+      "type": "range",
+      "id": "mobile_title_size",
+      "label": "Mobile collection title",
+      "min": 30,
+      "max": 70,
+      "step": 1,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "mobile_subtitle_size",
+      "label": "Mobile subtitle",
+      "min": 11,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "mobile_eyebrow_size",
+      "label": "Mobile top label",
+      "min": 8,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "mobile_product_title_size",
+      "label": "Mobile product title",
+      "min": 18,
+      "max": 34,
+      "step": 1,
+      "unit": "px",
+      "default": 25
+    },
+    {
+      "type": "range",
+      "id": "mobile_label_size",
+      "label": "Mobile gold label",
+      "min": 8,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "mobile_description_size",
+      "label": "Mobile description",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "mobile_price_size",
+      "label": "Mobile price",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 17
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "color",
+      "id": "section_background",
+      "label": "Section background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "content_width",
+      "label": "Desktop content width",
+      "min": 900,
+      "max": 1600,
+      "step": 20,
+      "unit": "px",
+      "default": 1320
+    },
+    {
+      "type": "range",
+      "id": "product_gap",
+      "label": "Desktop space between products",
+      "min": 10,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "mobile_product_gap",
+      "label": "Mobile space between products",
+      "min": 20,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "toolbar_height",
+      "label": "Filter bar height",
+      "min": 50,
+      "max": 140,
+      "step": 5,
+      "unit": "px",
+      "default": 90
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Desktop top spacing",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "unit": "px",
+      "default": 55
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Desktop bottom spacing",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "unit": "px",
+      "default": 55
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile top spacing",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom spacing",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 35
+    },
+    {
+      "type": "range",
+      "id": "mobile_header_bottom_spacing",
+      "label": "Mobile space below heading",
+      "min": 10,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "default": 30
+    }
+  ],
+  "presets": [
+    {
+      "name": "SKILK Collection"
+    }
+  ]
+}
+{% endschema %}

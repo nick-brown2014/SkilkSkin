@@ -1,0 +1,208 @@
+{% render 'skilk-style-settings', section: section, component: 'home-editorial' %}
+{% render 'skilk-style-settings', section: section, component: 'home-system' %}
+{%- liquid
+  assign img = section.settings.product_image
+-%}
+<section class="skilk-system{% if section.settings.original_photo %} skilk-system--original-photo{% endif %}" id="system" aria-label="{{ section.settings.eyebrow | escape }}">
+  <div class="skilk-system__head">
+    {%- if section.settings.eyebrow != blank -%}
+      <span class="skilk-eyebrow">{{ section.settings.eyebrow }}</span>
+    {%- endif -%}
+    <h2 class="skilk-system__title">{{ section.settings.heading | remove: '<p>' | remove: '</p>' }}</h2>
+    <div class="skilk-system__rule" aria-hidden="true"></div>
+  </div>
+
+  <div class="skilk-system__grid">
+    <div class="skilk-system__col">
+      <span class="skilk-system__num"><span class="skilk-system__digit">{{ section.settings.step1_num }}</span></span>
+      <h3 class="skilk-system__step-h">{{ section.settings.step1_title }}</h3>
+      <p class="skilk-system__step-p">{{ section.settings.step1_body }}</p>
+    </div>
+
+    <div class="skilk-system__media">
+      {%- if section.settings.original_photo -%}
+        <img class="skilk-system__img" src="{{ 'skilk-duo-original-cutout.webp' | asset_url }}" alt="The original Remove and Renew packets, with textured cleansing wipes and smooth serum wipes" width="1400" height="903" loading="lazy">
+      {%- elsif img -%}
+        {{ img | image_url: width: 1320 | image_tag:
+          widths: '480,760,1100,1320', sizes: '(max-width: 760px) 90vw, 660px',
+          class: 'skilk-system__img', alt: img.alt }}
+      {%- else -%}
+        <img class="skilk-system__img" src="{{ 'skilk-duo-original-cutout.webp' | asset_url }}" alt="The Skilk duo — Remove and Renew" width="1320" height="900" loading="lazy">
+      {%- endif -%}
+    </div>
+
+    <div class="skilk-system__col skilk-system__col--2">
+      <span class="skilk-system__num"><span class="skilk-system__digit">{{ section.settings.step2_num }}</span></span>
+      <h3 class="skilk-system__step-h">{{ section.settings.step2_title }}</h3>
+      <p class="skilk-system__step-p">{{ section.settings.step2_body }}</p>
+    </div>
+  </div>
+</section>
+
+
+
+{% schema %}
+{
+  "name": "Skilk System",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "The Skilk System"
+    },
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "<p>Two steps.<br>One complete reset.</p>"
+    },
+    {
+      "type": "image_picker",
+      "id": "product_image",
+      "label": "Product photograph"
+    },
+    {
+      "type": "checkbox",
+      "id": "original_photo",
+      "label": "Use background-free product photograph",
+      "default": true,
+      "info": "Uses the original product photo as a transparent cutout. Turn off to use the selected image."
+    },
+    {
+      "type": "range",
+      "id": "image_width",
+      "label": "Desktop image width",
+      "min": 400,
+      "max": 600,
+      "step": 10,
+      "unit": "px",
+      "default": 520
+    },
+    {
+      "type": "range",
+      "id": "mobile_image_width",
+      "label": "Mobile image width",
+      "min": 240,
+      "max": 400,
+      "step": 10,
+      "unit": "px",
+      "default": 320
+    },
+    {
+      "type": "header",
+      "content": "Step 1"
+    },
+    {
+      "type": "text",
+      "id": "step1_num",
+      "label": "Number",
+      "default": "1"
+    },
+    {
+      "type": "text",
+      "id": "step1_title",
+      "label": "Title",
+      "default": "Remove"
+    },
+    {
+      "type": "textarea",
+      "id": "step1_body",
+      "label": "Body",
+      "default": "Textured cleansing wipes lift away makeup, sweat, oil, sunscreen, and daily buildup."
+    },
+    {
+      "type": "header",
+      "content": "Step 2"
+    },
+    {
+      "type": "text",
+      "id": "step2_num",
+      "label": "Number",
+      "default": "2"
+    },
+    {
+      "type": "text",
+      "id": "step2_title",
+      "label": "Title",
+      "default": "Renew"
+    },
+    {
+      "type": "textarea",
+      "id": "step2_body",
+      "label": "Body",
+      "default": "Serum-soaked wipes hydrate, smooth, and refresh with every second step."
+    },
+    {
+      "type": "header",
+      "content": "Layout and spacing"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Heading size",
+      "min": 24,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 42
+    },
+    {
+      "type": "range",
+      "id": "mobile_title_size",
+      "label": "Mobile heading size",
+      "min": 24,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile top spacing",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom spacing",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    }
+  ],
+  "presets": [
+    {
+      "name": "Skilk System"
+    }
+  ]
+}
+{% endschema %}

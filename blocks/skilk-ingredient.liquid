@@ -1,0 +1,18 @@
+<div class="skilk-ing" {{ block.shopify_attributes }}>
+  <span class="skilk-ing__n">{{ block.settings.name }}</span>
+  <span class="skilk-ing__b">{{ block.settings.benefit }}</span>
+</div>
+
+
+
+{% schema %}
+{
+  "name": "Skilk Ingredient",
+  "tag": null,
+  "settings": [
+    { "type": "text", "id": "name", "label": "Name", "default": "Niacinamide" },
+    { "type": "text", "id": "benefit", "label": "Benefit", "default": "Supports a healthier-looking barrier" }
+  ],
+  "presets": [{ "name": "Skilk Ingredient" }]
+}
+{% endschema %}

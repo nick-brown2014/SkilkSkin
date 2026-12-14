@@ -1,0 +1,1047 @@
+{% doc %}
+  Sole settings-to-CSS adapter for SkilkSkin and Dawn. Static rules belong in
+  assets/skilk-theme.css. Preserve merchant settings and scope component values.
+  @param {string} component - Settings component case.
+  @param {section} [section] - Current section.
+  @param {product} [card_product] - Product for a shared card.
+  @param {string} [card_key] - Unique resource and ratio key.
+  @param {number} [card_ratio] - Image ratio for shared cards.
+  @param {number} [ratio] - Article image ratio.
+  @param {block} [block] - Current theme block.
+  @param {string} [swatch_key] - Swatch value key.
+  @param {string} [swatch_value] - Color or image CSS value.
+  @param {string} [swatch_focal_point] - Image focal point.
+{% enddoc %}
+{% style %}
+{% case component %}
+{% when 'brand' %}
+{% liquid
+  assign sk_accent = settings.sk_cobalt | default: '#031c66'
+  assign sk_ink = settings.sk_ink | default: '#0f0f0d'
+  assign sk_paper = settings.sk_paper | default: '#f5f2eb'
+%}
+:root {
+  --sk-brand-accent: {{ sk_accent }};
+  --sk-brand-ink: {{ sk_ink }};
+  --sk-brand-paper: {{ sk_paper }};
+  --sk-brand-accent-rgb: {{ sk_accent | color_extract: 'red' }} {{ sk_accent | color_extract: 'green' }} {{ sk_accent | color_extract: 'blue' }};
+  --sk-brand-ink-rgb: {{ sk_ink | color_extract: 'red' }} {{ sk_ink | color_extract: 'green' }} {{ sk_ink | color_extract: 'blue' }};
+  --sk-accent-rgb-commas: {{ sk_accent | color_extract: 'red' }},{{ sk_accent | color_extract: 'green' }},{{ sk_accent | color_extract: 'blue' }};
+  --sk-ink-rgb-commas: {{ sk_ink | color_extract: 'red' }},{{ sk_ink | color_extract: 'green' }},{{ sk_ink | color_extract: 'blue' }};
+  --sk-paper-rgb-commas: {{ sk_paper | color_extract: 'red' }},{{ sk_paper | color_extract: 'green' }},{{ sk_paper | color_extract: 'blue' }};
+  --sk-white-rgb-commas: 255,255,255;
+  --sk-brand-font: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+}
+{% when 'dawn-spacing' %}
+#shopify-section-{{ section.id }} {
+ --sk-native-padding-top: {{ section.settings.padding_top | default: 0 }}px;
+ --sk-native-padding-bottom: {{ section.settings.padding_bottom | default: 0 }}px;
+}
+{% when 'header' %}
+#shopify-section-{{ section.id }} {
+ --sk-header-margin: {{ section.settings.margin_bottom }}px;
+ --sk-header-top: {{ section.settings.padding_top }}px;
+ --sk-header-bottom: {{ section.settings.padding_bottom }}px;
+}
+{% when 'footer' %}
+#shopify-section-{{ section.id }} {
+ --sk-native-padding-top: {{ section.settings.padding_top }}px;
+ --sk-native-padding-bottom: {{ section.settings.padding_bottom }}px;
+ --sk-footer-margin: {{ section.settings.margin_top }}px;
+ --sk-footer-brand-width: {{ settings.brand_image_width }}px;
+}
+{% for block in section.blocks %}
+ #shopify-section-{{ section.id }} .sk-footer-block-{{ block.id }} { --sk-footer-image-width: {{ block.settings.image_width }}px; }
+{% endfor %}
+{% when 'dawn-theme' %}
+{% liquid
+ assign body_font_bold = settings.type_body_font | font_modify: 'weight', 'bold'
+ assign body_font_italic = settings.type_body_font | font_modify: 'style', 'italic'
+ assign body_font_bold_italic = body_font_bold | font_modify: 'style', 'italic'
+%}
+
+      {{ settings.type_body_font | font_face: font_display: 'swap' }}
+      {{ body_font_bold | font_face: font_display: 'swap' }}
+      {{ body_font_italic | font_face: font_display: 'swap' }}
+      {{ body_font_bold_italic | font_face: font_display: 'swap' }}
+      {{ settings.type_header_font | font_face: font_display: 'swap' }}
+
+      {% assign scheme_classes = '' %}
+      {% for scheme in settings.color_schemes -%}
+        {% assign scheme_classes = scheme_classes | append: ', .color-' | append: scheme.id %}
+        {% if forloop.index == 1 -%}
+          :root,
+        {%- endif %}
+        .color-{{ scheme.id }} {
+          --color-background: {{ scheme.settings.background.red }},{{ scheme.settings.background.green }},{{ scheme.settings.background.blue }};
+        {% if scheme.settings.background_gradient != empty %}
+          --gradient-background: {{ scheme.settings.background_gradient }};
+        {% else %}
+          --gradient-background: {{ scheme.settings.background }};
+        {% endif %}
+
+        {% liquid
+          assign background_color = scheme.settings.background
+          assign background_color_brightness = background_color | color_brightness
+          if background_color_brightness <= 26
+            assign background_color_contrast = background_color | color_lighten: 50
+          elsif background_color_brightness <= 65
+            assign background_color_contrast = background_color | color_lighten: 5
+          else
+            assign background_color_contrast = background_color | color_darken: 25
+          endif
+        %}
+
+        --color-foreground: {{ scheme.settings.text.red }},{{ scheme.settings.text.green }},{{ scheme.settings.text.blue }};
+        --color-background-contrast: {{ background_color_contrast.red }},{{ background_color_contrast.green }},{{ background_color_contrast.blue }};
+        --color-shadow: {{ scheme.settings.shadow.red }},{{ scheme.settings.shadow.green }},{{ scheme.settings.shadow.blue }};
+        --color-button: {{ scheme.settings.button.red }},{{ scheme.settings.button.green }},{{ scheme.settings.button.blue }};
+        --color-button-text: {{ scheme.settings.button_label.red }},{{ scheme.settings.button_label.green }},{{ scheme.settings.button_label.blue }};
+        --color-secondary-button: {{ scheme.settings.background.red }},{{ scheme.settings.background.green }},{{ scheme.settings.background.blue }};
+        --color-secondary-button-text: {{ scheme.settings.secondary_button_label.red }},{{ scheme.settings.secondary_button_label.green }},{{ scheme.settings.secondary_button_label.blue }};
+        --color-link: {{ scheme.settings.secondary_button_label.red }},{{ scheme.settings.secondary_button_label.green }},{{ scheme.settings.secondary_button_label.blue }};
+        --color-badge-foreground: {{ scheme.settings.text.red }},{{ scheme.settings.text.green }},{{ scheme.settings.text.blue }};
+        --color-badge-background: {{ scheme.settings.background.red }},{{ scheme.settings.background.green }},{{ scheme.settings.background.blue }};
+        --color-badge-border: {{ scheme.settings.text.red }},{{ scheme.settings.text.green }},{{ scheme.settings.text.blue }};
+        --payment-terms-background-color: rgb({{ scheme.settings.background.rgb }});
+      }
+      {% endfor %}
+
+      {{ scheme_classes | prepend: 'body' }} {
+        color: rgba(var(--color-foreground), 0.75);
+        background-color: rgb(var(--color-background));
+      }
+
+      :root {
+        --font-body-family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+        --font-body-style: {{ settings.type_body_font.style }};
+        --font-body-weight: {{ settings.type_body_font.weight }};
+        --font-body-weight-bold: {{ settings.type_body_font.weight | plus: 300 | at_most: 1000 }};
+
+        --font-heading-family: {{ settings.type_header_font.family }}, {{ settings.type_header_font.fallback_families }};
+        --font-heading-style: {{ settings.type_header_font.style }};
+        --font-heading-weight: {{ settings.type_header_font.weight }};
+
+        --font-body-scale: {{ settings.body_scale | divided_by: 100.0 }};
+        --font-heading-scale: {{ settings.heading_scale | times: 1.0 | divided_by: settings.body_scale }};
+
+        --media-padding: {{ settings.media_padding }}px;
+        --media-border-opacity: {{ settings.media_border_opacity | divided_by: 100.0 }};
+        --media-border-width: {{ settings.media_border_thickness }}px;
+        --media-radius: {{ settings.media_radius }}px;
+        --media-shadow-opacity: {{ settings.media_shadow_opacity | divided_by: 100.0 }};
+        --media-shadow-horizontal-offset: {{ settings.media_shadow_horizontal_offset }}px;
+        --media-shadow-vertical-offset: {{ settings.media_shadow_vertical_offset }}px;
+        --media-shadow-blur-radius: {{ settings.media_shadow_blur }}px;
+        --media-shadow-visible: {% if settings.media_shadow_opacity > 0 %}1{% else %}0{% endif %};
+
+        --page-width: {{ settings.page_width | divided_by: 10 }}rem;
+        --page-width-margin: {% if settings.page_width == '1600' %}2{% else %}0{% endif %}rem;
+
+        --product-card-image-padding: {{ settings.card_image_padding | divided_by: 10.0 }}rem;
+        --product-card-corner-radius: {{ settings.card_corner_radius | divided_by: 10.0 }}rem;
+        --product-card-text-alignment: {{ settings.card_text_alignment }};
+        --product-card-border-width: {{ settings.card_border_thickness | divided_by: 10.0 }}rem;
+        --product-card-border-opacity: {{ settings.card_border_opacity | divided_by: 100.0 }};
+        --product-card-shadow-opacity: {{ settings.card_shadow_opacity | divided_by: 100.0 }};
+        --product-card-shadow-visible: {% if settings.card_shadow_opacity > 0 %}1{% else %}0{% endif %};
+        --product-card-shadow-horizontal-offset: {{ settings.card_shadow_horizontal_offset | divided_by: 10.0 }}rem;
+        --product-card-shadow-vertical-offset: {{ settings.card_shadow_vertical_offset | divided_by: 10.0 }}rem;
+        --product-card-shadow-blur-radius: {{ settings.card_shadow_blur | divided_by: 10.0 }}rem;
+
+        --collection-card-image-padding: {{ settings.collection_card_image_padding | divided_by: 10.0 }}rem;
+        --collection-card-corner-radius: {{ settings.collection_card_corner_radius | divided_by: 10.0 }}rem;
+        --collection-card-text-alignment: {{ settings.collection_card_text_alignment }};
+        --collection-card-border-width: {{ settings.collection_card_border_thickness | divided_by: 10.0 }}rem;
+        --collection-card-border-opacity: {{ settings.collection_card_border_opacity | divided_by: 100.0 }};
+        --collection-card-shadow-opacity: {{ settings.collection_card_shadow_opacity | divided_by: 100.0 }};
+        --collection-card-shadow-visible: {% if settings.collection_card_shadow_opacity > 0 %}1{% else %}0{% endif %};
+        --collection-card-shadow-horizontal-offset: {{ settings.collection_card_shadow_horizontal_offset | divided_by: 10.0 }}rem;
+        --collection-card-shadow-vertical-offset: {{ settings.collection_card_shadow_vertical_offset | divided_by: 10.0 }}rem;
+        --collection-card-shadow-blur-radius: {{ settings.collection_card_shadow_blur | divided_by: 10.0 }}rem;
+
+        --blog-card-image-padding: {{ settings.blog_card_image_padding | divided_by: 10.0 }}rem;
+        --blog-card-corner-radius: {{ settings.blog_card_corner_radius | divided_by: 10.0 }}rem;
+        --blog-card-text-alignment: {{ settings.blog_card_text_alignment }};
+        --blog-card-border-width: {{ settings.blog_card_border_thickness | divided_by: 10.0 }}rem;
+        --blog-card-border-opacity: {{ settings.blog_card_border_opacity | divided_by: 100.0 }};
+        --blog-card-shadow-opacity: {{ settings.blog_card_shadow_opacity | divided_by: 100.0 }};
+        --blog-card-shadow-visible: {% if settings.blog_card_shadow_opacity > 0 %}1{% else %}0{% endif %};
+        --blog-card-shadow-horizontal-offset: {{ settings.blog_card_shadow_horizontal_offset | divided_by: 10.0 }}rem;
+        --blog-card-shadow-vertical-offset: {{ settings.blog_card_shadow_vertical_offset | divided_by: 10.0 }}rem;
+        --blog-card-shadow-blur-radius: {{ settings.blog_card_shadow_blur | divided_by: 10.0 }}rem;
+
+        --badge-corner-radius: {{ settings.badge_corner_radius | divided_by: 10.0 }}rem;
+
+        --popup-border-width: {{ settings.popup_border_thickness }}px;
+        --popup-border-opacity: {{ settings.popup_border_opacity | divided_by: 100.0 }};
+        --popup-corner-radius: {{ settings.popup_corner_radius }}px;
+        --popup-shadow-opacity: {{ settings.popup_shadow_opacity | divided_by: 100.0 }};
+        --popup-shadow-horizontal-offset: {{ settings.popup_shadow_horizontal_offset }}px;
+        --popup-shadow-vertical-offset: {{ settings.popup_shadow_vertical_offset }}px;
+        --popup-shadow-blur-radius: {{ settings.popup_shadow_blur }}px;
+
+        --drawer-border-width: {{ settings.drawer_border_thickness }}px;
+        --drawer-border-opacity: {{ settings.drawer_border_opacity | divided_by: 100.0 }};
+        --drawer-shadow-opacity: {{ settings.drawer_shadow_opacity | divided_by: 100.0 }};
+        --drawer-shadow-horizontal-offset: {{ settings.drawer_shadow_horizontal_offset }}px;
+        --drawer-shadow-vertical-offset: {{ settings.drawer_shadow_vertical_offset }}px;
+        --drawer-shadow-blur-radius: {{ settings.drawer_shadow_blur }}px;
+
+        --spacing-sections-desktop: {{ settings.spacing_sections }}px;
+        --spacing-sections-mobile: {% if settings.spacing_sections < 24 %}{{ settings.spacing_sections }}{% else %}{{ settings.spacing_sections | times: 0.7 | round | at_least: 20 }}{% endif %}px;
+
+        --grid-desktop-vertical-spacing: {{ settings.spacing_grid_vertical }}px;
+        --grid-desktop-horizontal-spacing: {{ settings.spacing_grid_horizontal }}px;
+        --grid-mobile-vertical-spacing: {{ settings.spacing_grid_vertical | divided_by: 2 }}px;
+        --grid-mobile-horizontal-spacing: {{ settings.spacing_grid_horizontal | divided_by: 2 }}px;
+
+        --text-boxes-border-opacity: {{ settings.text_boxes_border_opacity | divided_by: 100.0 }};
+        --text-boxes-border-width: {{ settings.text_boxes_border_thickness }}px;
+        --text-boxes-radius: {{ settings.text_boxes_radius }}px;
+        --text-boxes-shadow-opacity: {{ settings.text_boxes_shadow_opacity | divided_by: 100.0 }};
+        --text-boxes-shadow-visible: {% if settings.text_boxes_shadow_opacity > 0 %}1{% else %}0{% endif %};
+        --text-boxes-shadow-horizontal-offset: {{ settings.text_boxes_shadow_horizontal_offset }}px;
+        --text-boxes-shadow-vertical-offset: {{ settings.text_boxes_shadow_vertical_offset }}px;
+        --text-boxes-shadow-blur-radius: {{ settings.text_boxes_shadow_blur }}px;
+
+        --buttons-radius: {{ settings.buttons_radius }}px;
+        --buttons-radius-outset: {% if settings.buttons_radius > 0 %}{{ settings.buttons_radius | plus: settings.buttons_border_thickness }}{% else %}0{% endif %}px;
+        --buttons-border-width: {% if settings.buttons_border_opacity > 0 %}{{ settings.buttons_border_thickness }}{% else %}0{% endif %}px;
+        --buttons-border-opacity: {{ settings.buttons_border_opacity | divided_by: 100.0 }};
+        --buttons-shadow-opacity: {{ settings.buttons_shadow_opacity | divided_by: 100.0 }};
+        --buttons-shadow-visible: {% if settings.buttons_shadow_opacity > 0 %}1{% else %}0{% endif %};
+        --buttons-shadow-horizontal-offset: {{ settings.buttons_shadow_horizontal_offset }}px;
+        --buttons-shadow-vertical-offset: {{ settings.buttons_shadow_vertical_offset }}px;
+        --buttons-shadow-blur-radius: {{ settings.buttons_shadow_blur }}px;
+        --buttons-border-offset: {% if settings.buttons_radius > 0 or settings.buttons_shadow_opacity > 0 %}0.3{% else %}0{% endif %}px;
+
+        --inputs-radius: {{ settings.inputs_radius }}px;
+        --inputs-border-width: {{ settings.inputs_border_thickness }}px;
+        --inputs-border-opacity: {{ settings.inputs_border_opacity | divided_by: 100.0 }};
+        --inputs-shadow-opacity: {{ settings.inputs_shadow_opacity | divided_by: 100.0 }};
+        --inputs-shadow-horizontal-offset: {{ settings.inputs_shadow_horizontal_offset }}px;
+        --inputs-margin-offset: {% if settings.inputs_shadow_vertical_offset != 0 and settings.inputs_shadow_opacity > 0 %}{{ settings.inputs_shadow_vertical_offset | abs }}{% else %}0{% endif %}px;
+        --inputs-shadow-vertical-offset: {{ settings.inputs_shadow_vertical_offset }}px;
+        --inputs-shadow-blur-radius: {{ settings.inputs_shadow_blur }}px;
+        --inputs-radius-outset: {% if settings.inputs_radius > 0 %}{{ settings.inputs_radius | plus: settings.inputs_border_thickness }}{% else %}0{% endif %}px;
+
+        --variant-pills-radius: {{ settings.variant_pills_radius }}px;
+        --variant-pills-border-width: {{ settings.variant_pills_border_thickness }}px;
+        --variant-pills-border-opacity: {{ settings.variant_pills_border_opacity | divided_by: 100.0 }};
+        --variant-pills-shadow-opacity: {{ settings.variant_pills_shadow_opacity | divided_by: 100.0 }};
+        --variant-pills-shadow-horizontal-offset: {{ settings.variant_pills_shadow_horizontal_offset }}px;
+        --variant-pills-shadow-vertical-offset: {{ settings.variant_pills_shadow_vertical_offset }}px;
+        --variant-pills-shadow-blur-radius: {{ settings.variant_pills_shadow_blur }}px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: inherit;
+      }
+
+      html {
+        box-sizing: border-box;
+        font-size: calc(var(--font-body-scale) * 62.5%);
+        height: 100%;
+      }
+
+      body {
+        display: grid;
+        grid-template-rows: auto auto 1fr auto;
+        grid-template-columns: 100%;
+        min-height: 100%;
+        margin: 0;
+        font-size: 1.5rem;
+        letter-spacing: 0.06rem;
+        line-height: calc(1 + 0.8 / var(--font-body-scale));
+        font-family: var(--font-body-family);
+        font-style: var(--font-body-style);
+        font-weight: var(--font-body-weight);
+      }
+
+      @media screen and (min-width: 750px) {
+        body {
+          font-size: 1.6rem;
+        }
+      }
+
+{% when 'home-hero' %}
+{% liquid
+  assign wide_image = section.settings.desktop_image | default: section.settings.mobile_image | default: images['poolkoreanupdate.png']
+  assign narrow_image = section.settings.mobile_image | default: wide_image
+  assign wide_position = section.settings.desktop_image_position
+  assign narrow_position = section.settings.mobile_image_position
+  if wide_position == blank or wide_position == 'auto'
+    assign wide_position = wide_image.presentation.focal_point | default: '50% 50%'
+  endif
+  if narrow_position == blank or narrow_position == 'auto'
+    assign narrow_position = narrow_image.presentation.focal_point | default: '50% 50%'
+  endif
+  assign desktop_layout = section.settings.layout | default: 'overlay'
+  assign mobile_layout = section.settings.mobile_layout | default: 'image-first'
+  assign desktop_position = section.settings.desktop_content_position | default: 'top-left' | split: '-'
+  assign mobile_position = section.settings.mobile_content_position | default: 'bottom-left' | split: '-'
+  assign mobile_primary = section.settings.cta1_label
+  assign mobile_secondary = section.settings.cta2_label
+  if section.settings.custom_mobile_text
+    assign mobile_primary = section.settings.mobile_cta1_label | default: mobile_primary
+    assign mobile_secondary = section.settings.mobile_cta2_label | default: mobile_secondary
+  endif
+%}
+#shopify-section-{{ section.id }} {
+  --hero-contrast: {{ section.settings.overlay_opacity | divided_by: 100.0 }};
+  --hero-image-position: {{ wide_position }};
+  --hero-min-height: {{ section.settings.desktop_height | default: 720 }}px;
+  --hero-heading-size: {{ section.settings.desktop_heading_size | default: 60 }}px;
+  --hero-heading-fluid: 4.5vw;
+  --hero-content-width: {{ section.settings.desktop_content_width | default: 420 }}px;
+  --hero-content-padding: 72px var(--container-pad) 32px;
+  --hero-proof-padding: 0 var(--container-pad) 36px;
+  --hero-columns: minmax(0, 1fr);
+  --hero-rows: minmax(min-content, 1fr) auto;
+  --hero-media-area: 1 / 1 / -1 / -1;
+  --hero-intro-area: 1 / 1 / 2 / 2;
+  --hero-proof-area: 2 / 1 / 3 / 2;
+  --hero-desktop-copy-display: inline;
+  --hero-mobile-copy-display: none;
+  --hero-cta-direction: row;
+  --hero-cta-align: center;
+  --hero-primary-width: auto;
+  --hero-proof-display: {% if section.settings.desktop_show_proof %}flex{% else %}none{% endif %};
+  --hero-primary-display: {% if section.settings.cta1_label != blank %}inline-flex{% else %}none{% endif %};
+  --hero-secondary-display: {% if section.settings.cta2_label != blank %}inline-flex{% else %}none{% endif %};
+  --hero-cta-display: {% if section.settings.cta1_label != blank or section.settings.cta2_label != blank %}flex{% else %}none{% endif %};
+  --hero-content-x: {% case desktop_position.last %}{% when 'center' %}center{% when 'right' %}flex-end{% else %}flex-start{% endcase %};
+  --hero-content-y: {% case desktop_position.first %}{% when 'center' %}center{% when 'bottom' %}flex-end{% else %}flex-start{% endcase %};
+  --hero-text-align: {{ desktop_position.last }};
+  --hero-scrim-direction: {% if desktop_position.last == 'right' %}270deg{% else %}90deg{% endif %};
+  {% if desktop_layout == 'overlay' %}
+    --hero-scrim-display: block;
+    --hero-stage-background: var(--color-text);
+    --hero-text-color: var(--color-on-dark);
+    --hero-body-color: var(--color-on-dark-soft);
+    --hero-text-shadow: var(--hero-overlay-shadow);
+    --hero-proof-line: var(--color-dark-line);
+  {% else %}
+    --hero-columns: {% if desktop_layout == 'split-left' %}minmax(0, 58fr) minmax(0, 42fr){% else %}minmax(0, 42fr) minmax(0, 58fr){% endif %};
+    --hero-media-area: {% if desktop_layout == 'split-left' %}1 / 1 / 3 / 2{% else %}1 / 2 / 3 / 3{% endif %};
+    --hero-intro-area: {% if desktop_layout == 'split-left' %}1 / 2 / 2 / 3{% else %}1 / 1 / 2 / 2{% endif %};
+    --hero-proof-area: {% if desktop_layout == 'split-left' %}2 / 2 / 3 / 3{% else %}2 / 1 / 3 / 2{% endif %};
+    --hero-scrim-display: none;
+    --hero-stage-background: var(--color-bg);
+    --hero-text-color: var(--color-text);
+    --hero-body-color: var(--color-text-body);
+    --hero-text-shadow: none;
+    --hero-proof-line: var(--color-line);
+  {% endif %}
+}
+@media (max-width: {{ section.settings.narrow_image_width | default: 760 }}px) {
+  #shopify-section-{{ section.id }} {
+    --hero-image-position: {{ narrow_position }};
+    --hero-contrast: {{ section.settings.mobile_overlay_opacity | divided_by: 100.0 }};
+    --hero-heading-size: {{ section.settings.mobile_heading_size | default: 40 }}px;
+    --hero-heading-fluid: 10vw;
+    --hero-content-width: 100%;
+    --hero-columns: minmax(0, 1fr);
+    --hero-content-padding: 32px 28px 24px;
+    --hero-proof-padding: 0 28px 32px;
+    --hero-desktop-copy-display: none;
+    --hero-mobile-copy-display: inline;
+    --hero-cta-direction: column;
+    --hero-cta-align: stretch;
+    --hero-primary-width: 100%;
+    --hero-proof-display: {% if section.settings.mobile_show_proof %}flex{% else %}none{% endif %};
+    --hero-primary-display: {% if mobile_primary != blank %}inline-flex{% else %}none{% endif %};
+    --hero-secondary-display: {% if section.settings.mobile_show_secondary and mobile_secondary != blank %}inline-flex{% else %}none{% endif %};
+    --hero-cta-display: {% if mobile_primary != blank or section.settings.mobile_show_secondary and mobile_secondary != blank %}flex{% else %}none{% endif %};
+    --hero-content-x: {% case mobile_position.last %}{% when 'center' %}center{% when 'right' %}flex-end{% else %}flex-start{% endcase %};
+    --hero-content-y: {% case mobile_position.first %}{% when 'center' %}center{% when 'bottom' %}flex-end{% else %}flex-start{% endcase %};
+    --hero-text-align: {{ mobile_position.last }};
+    {% if mobile_layout == 'overlay' %}
+      --hero-min-height: {{ section.settings.mobile_height | default: 640 }}px;
+      --hero-rows: minmax(min-content, 1fr) auto;
+      --hero-media-area: 1 / 1 / -1 / -1;
+      --hero-intro-area: 1 / 1 / 2 / 2;
+      --hero-proof-area: 2 / 1 / 3 / 2;
+      --hero-scrim-direction: {% if mobile_position.first == 'top' %}180deg{% elsif mobile_position.first == 'bottom' %}0deg{% elsif mobile_position.last == 'right' %}270deg{% else %}90deg{% endif %};
+      --hero-scrim-display: block;
+      --hero-stage-background: var(--color-text);
+      --hero-text-color: var(--color-on-dark);
+      --hero-body-color: var(--color-on-dark-soft);
+      --hero-text-shadow: var(--hero-overlay-shadow);
+      --hero-proof-line: var(--color-dark-line);
+    {% else %}
+      --hero-min-height: 0px;
+      {% if mobile_layout == 'text-first' %}
+        --hero-rows: auto auto {{ section.settings.mobile_image_height | default: 280 }}px;
+        --hero-media-area: 3 / 1 / 4 / 2;
+        --hero-intro-area: 1 / 1 / 2 / 2;
+        --hero-proof-area: 2 / 1 / 3 / 2;
+      {% else %}
+        --hero-rows: {{ section.settings.mobile_image_height | default: 280 }}px auto auto;
+        --hero-media-area: 1 / 1 / 2 / 2;
+        --hero-intro-area: 2 / 1 / 3 / 2;
+        --hero-proof-area: 3 / 1 / 4 / 2;
+      {% endif %}
+      --hero-scrim-display: none;
+      --hero-stage-background: var(--color-bg);
+      --hero-text-color: var(--color-text);
+      --hero-body-color: var(--color-text-body);
+      --hero-text-shadow: none;
+      --hero-proof-line: var(--color-line);
+    {% endif %}
+  }
+}
+{% when 'home-formula' %}
+#shopify-section-{{ section.id }} {
+  {% if section.settings.icon_background != blank %}--sk-formula-icon-background: {{ section.settings.icon_background }};{% endif %}
+  {% if section.settings.icon_color != blank %}--sk-formula-icon-color: {{ section.settings.icon_color }};{% endif %}
+}
+{% when 'home-packs' %}
+#shopify-section-{{ section.id }} {
+  --pack-columns: {{ section.blocks.size | at_most: 3 }};
+  --sk-pack-image-height: {{ section.settings.image_height | default: 240 }}px;
+  --sk-pack-image-height-mobile: {{ section.settings.mobile_image_height | default: 220 }}px;
+}
+{% when 'home-blog' %}
+#shopify-section-{{ section.id }} {
+  --sk-home-blog-background-color: {{ section.settings.background_color }};
+  --sk-home-blog-padding-top: {{ section.settings.padding_top }}px;
+  --sk-home-blog-padding-bottom: {{ section.settings.padding_bottom }}px;
+  --sk-home-blog-max-width: {{ section.settings.max_width }}px;
+  --sk-home-blog-header-bottom-space: {{ section.settings.header_bottom_space }}px;
+  --sk-home-blog-accent-color: {{ section.settings.accent_color }};
+  --sk-home-blog-eyebrow-size: {{ section.settings.eyebrow_size }}px;
+  --sk-home-blog-heading-color: {{ section.settings.heading_color }};
+  --sk-home-blog-heading-size: {{ section.settings.heading_size }}px;
+  --sk-home-blog-text-color: {{ section.settings.text_color }};
+  --sk-home-blog-body-size: {{ section.settings.body_size }}px;
+  --sk-home-blog-card-gap: {{ section.settings.card_gap }}px;
+  --sk-home-blog-image-ratio-width: {{ section.settings.image_ratio_width }};
+  --sk-home-blog-image-ratio-height: {{ section.settings.image_ratio_height }};
+  --sk-home-blog-card-radius: {{ section.settings.card_radius }}px;
+  --sk-home-blog-card-label-size: {{ section.settings.card_label_size }}px;
+  --sk-home-blog-card-title-size: {{ section.settings.card_title_size }}px;
+  --sk-home-blog-link-color: {{ section.settings.link_color }};
+  --sk-home-blog-read-more-size: {{ section.settings.read_more_size }}px;
+  --sk-home-blog-button-top-space: {{ section.settings.button_top_space }}px;
+  --sk-home-blog-button-width: {{ section.settings.button_width }}px;
+  --sk-home-blog-button-height: {{ section.settings.button_height }}px;
+  --sk-home-blog-button-radius: {{ section.settings.button_radius }}px;
+  --sk-home-blog-button-text-size: {{ section.settings.button_text_size }}px;
+  --sk-home-blog-button-glow: {{ section.settings.button_glow }}px;
+  --sk-home-blog-button-glow-scaled: {{ section.settings.button_glow | times: 1.5 }}px;
+  --sk-home-blog-mobile-padding-top: {{ section.settings.mobile_padding_top }}px;
+  --sk-home-blog-mobile-padding-bottom: {{ section.settings.mobile_padding_bottom }}px;
+  --sk-home-blog-mobile-header-bottom-space: {{ section.settings.mobile_header_bottom_space }}px;
+  --sk-home-blog-mobile-eyebrow-size: {{ section.settings.mobile_eyebrow_size }}px;
+  --sk-home-blog-mobile-heading-size: {{ section.settings.mobile_heading_size }}px;
+  --sk-home-blog-mobile-body-size: {{ section.settings.mobile_body_size }}px;
+  --sk-home-blog-mobile-card-gap: {{ section.settings.mobile_card_gap }}px;
+  --sk-home-blog-mobile-card-label-size: {{ section.settings.mobile_card_label_size }}px;
+  --sk-home-blog-mobile-card-title-size: {{ section.settings.mobile_card_title_size }}px;
+  --sk-home-blog-mobile-read-more-size: {{ section.settings.mobile_read_more_size }}px;
+  --sk-home-blog-mobile-button-top-space: {{ section.settings.mobile_button_top_space }}px;
+  --sk-home-blog-mobile-button-height: {{ section.settings.mobile_button_height }}px;
+  --sk-home-blog-mobile-button-text-size: {{ section.settings.mobile_button_text_size }}px;
+}
+{% when 'home-contact-envelope' %}
+#shopify-section-{{ section.id }} {
+  --sk-home-contact-envelope-section-bg: {{ section.settings.section_bg }};
+  --sk-home-contact-envelope-envelope-bg: {{ section.settings.envelope_bg }};
+  --sk-home-contact-envelope-blue-color: {{ section.settings.blue_color }};
+  --sk-home-contact-envelope-gold-color: {{ section.settings.gold_color }};
+  --sk-home-contact-envelope-body-color: {{ section.settings.body_color }};
+  --sk-home-contact-envelope-padding-top: {{ section.settings.padding_top }}px;
+  --sk-home-contact-envelope-padding-bottom: {{ section.settings.padding_bottom }}px;
+  --sk-home-contact-envelope-max-width: {{ section.settings.max_width }}px;
+  --sk-home-contact-envelope-eyebrow-size: {{ section.settings.eyebrow_size }}px;
+  --sk-home-contact-envelope-envelope-height: {{ section.settings.envelope_height }}px;
+  --sk-home-contact-envelope-title-font-family: {{ section.settings.title_font.family }};
+  --sk-home-contact-envelope-title-font-fallback-families: {{ section.settings.title_font.fallback_families }};
+  --sk-home-contact-envelope-title-font-weight: {{ section.settings.title_font.weight }};
+  --sk-home-contact-envelope-title-font-style: {{ section.settings.title_font.style }};
+  --sk-home-contact-envelope-title-size: {{ section.settings.title_size }}px;
+  --sk-home-contact-envelope-body-size: {{ section.settings.body_size }}px;
+  --sk-home-contact-envelope-button-size: {{ section.settings.button_size }}px;
+  --sk-home-contact-envelope-mobile-title-size: {{ section.settings.mobile_title_size }}px;
+  --sk-home-contact-envelope-mobile-body-size: {{ section.settings.mobile_body_size }}px;
+}
+{% when 'home-standards-ticker' %}
+#shopify-section-{{ section.id }} {
+  --sk-home-standards-ticker-ticker-height: {{ section.settings.ticker_height }}px;
+  --sk-home-standards-ticker-mobile-height: {{ section.settings.mobile_height }}px;
+  --sk-home-standards-ticker-font-size: {{ section.settings.font_size }}px;
+  --sk-home-standards-ticker-item-gap: {{ section.settings.item_gap }}px;
+  --sk-home-standards-ticker-mobile-font-size: {{ section.settings.mobile_font_size }}px;
+  --sk-home-standards-ticker-mobile-gap: {{ section.settings.mobile_gap }}px;
+  --ticker-bg: {{ section.settings.background_color }};
+  --ticker-text: {{ section.settings.text_color }};
+  --ticker-speed: {{ section.settings.speed }}s;
+}
+{% when 'home-media-ticker' %}
+#shopify-section-{{ section.id }} {
+--ticker-height: {{ section.settings.desktop_height }}px;
+--ticker-mobile-height: {{ section.settings.mobile_height }}px;
+--ticker-ratio: {{ section.settings.item_ratio }};
+--ticker-mobile-ratio: {{ section.settings.mobile_item_ratio }};
+--ticker-gap: {{ section.settings.gap }}px;
+--ticker-mobile-gap: {{ section.settings.mobile_gap }}px;
+--ticker-radius: {{ section.settings.corner_radius }}px;
+--ticker-speed: {{ section.settings.speed }}s;
+--ticker-fit: {{ section.settings.media_fit }};
+--ticker-pad-top: {{ section.settings.padding_top }}px;
+--ticker-pad-bottom: {{ section.settings.padding_bottom }}px;
+--ticker-mobile-pad-top: {{ section.settings.mobile_padding_top }}px;
+--ticker-mobile-pad-bottom: {{ section.settings.mobile_padding_bottom }}px;
+}
+{% for block in section.blocks %}
+#shopify-section-{{ section.id }} .skilk-media-item-{{ block.id }} {
+  --item-color: {{ block.settings.text_color }};
+  --item-heading: {{ block.settings.heading_size }}px;
+  --item-body: {{ block.settings.body_size }}px;
+  --item-mobile-heading: {{ block.settings.mobile_heading_size }}px;
+  --item-mobile-body: {{ block.settings.mobile_body_size }}px;
+}
+{% endfor %}
+{% when 'home-system' %}
+#shopify-section-{{ section.id }} {
+  --sk-system-image-width: {{ section.settings.image_width | default: 520 }}px;
+  --sk-system-mobile-image-width: {{ section.settings.mobile_image_width | default: 320 }}px;
+}
+{% when 'home-editorial' %}
+#shopify-section-{{ section.id }} {
+  --sk-home-pad-top: {{ section.settings.padding_top }}px;
+  --sk-home-pad-bottom: {{ section.settings.padding_bottom }}px;
+  --sk-home-title-size: {{ section.settings.title_size }}px;
+  --sk-home-mobile-pad-top: {{ section.settings.mobile_padding_top }}px;
+  --sk-home-mobile-pad-bottom: {{ section.settings.mobile_padding_bottom }}px;
+  --sk-home-mobile-title-size: {{ section.settings.mobile_title_size }}px;
+}
+
+{% when 'home-video-banner' %}
+#shopify-section-{{ section.id }} { --sk-home-video-banner-overlay: {{ section.settings.image_overlay_opacity | divided_by: 100.0 }}; }
+
+{% when 'home-password' %}
+{{ section.settings.brand_font | font_face }}
+{{ section.settings.heading_font | font_face }}
+{{ section.settings.body_font | font_face }}
+{{ section.settings.countdown_font | font_face }}
+{{ section.settings.button_font | font_face }}
+#shopify-section-{{ section.id }} {
+  --sk-home-password-background-image: url('{{ section.settings.background_image | image_url: width: 2400 }}');
+  --sk-home-password-overlay-opacity: {{ section.settings.overlay_opacity | divided_by: 100.0 }};
+  --sk-home-password-brand-font-family: {{ section.settings.brand_font.family }};
+  --sk-home-password-brand-font-fallback-families: {{ section.settings.brand_font.fallback_families }};
+  --sk-home-password-brand-size: {{ section.settings.brand_size }}px;
+  --sk-home-password-brand-spacing: {{ section.settings.brand_spacing }}px;
+  --sk-home-password-brand-color: {{ section.settings.brand_color }};
+  --sk-home-password-heading-size: {{ section.settings.heading_size }}px;
+  --sk-home-password-heading-color: {{ section.settings.heading_color }};
+  --sk-home-password-body-font-family: {{ section.settings.body_font.family }};
+  --sk-home-password-body-font-fallback-families: {{ section.settings.body_font.fallback_families }};
+  --sk-home-password-subheading-size: {{ section.settings.subheading_size }}px;
+  --sk-home-password-subheading-color: {{ section.settings.subheading_color }};
+  --sk-home-password-countdown-box-opacity: {{ section.settings.countdown_box_opacity | divided_by: 100.0 }};
+  --sk-home-password-countdown-border-color: {{ section.settings.countdown_border_color }};
+  --sk-home-password-countdown-font-family: {{ section.settings.countdown_font.family }};
+  --sk-home-password-countdown-font-fallback-families: {{ section.settings.countdown_font.fallback_families }};
+  --sk-home-password-countdown-number-size: {{ section.settings.countdown_number_size }}px;
+  --sk-home-password-countdown-number-color: {{ section.settings.countdown_number_color }};
+  --sk-home-password-countdown-label-size: {{ section.settings.countdown_label_size }}px;
+  --sk-home-password-countdown-label-color: {{ section.settings.countdown_label_color }};
+  --sk-home-password-input-line-color: {{ section.settings.input_line_color }};
+  --sk-home-password-input-text-color: {{ section.settings.input_text_color }};
+  --sk-home-password-input-placeholder-color: {{ section.settings.input_placeholder_color }};
+  --sk-home-password-button-color: {{ section.settings.button_color }};
+  --sk-home-password-button-text-color: {{ section.settings.button_text_color }};
+  --sk-home-password-button-font-family: {{ section.settings.button_font.family }};
+  --sk-home-password-button-font-fallback-families: {{ section.settings.button_font.fallback_families }};
+}
+
+{% when 'pages-rich-text' %}
+  #shopify-section-{{ section.id }} {
+    {% if section.settings.background_image != blank %}--sk-rich-background: url('{{ section.settings.background_image | image_url: width: 1400 }}');{% endif %}
+    --sk-rich-opacity: {{ section.settings.background_image_opacity | divided_by: 100.0 }};
+  }
+{% when 'pages-skilk-difference' %}
+  #shopify-section-{{ section.id }} {
+    --sk-body-size: {{ section.settings.body_size }}px;
+    --sk-heading-size: {{ section.settings.heading_size }}px;
+    --sk-image-height: {{ section.settings.image_height }}px;
+    --sk-image-width: {{ section.settings.image_width }}%;
+    --sk-max-width: {{ section.settings.max_width }}px;
+    --sk-mobile-heading-size: {{ section.settings.mobile_heading_size }}px;
+    --sk-mobile-padding-bottom: {{ section.settings.mobile_padding_bottom }}px;
+    --sk-mobile-padding-top: {{ section.settings.mobile_padding_top }}px;
+    --sk-padding-bottom: {{ section.settings.padding_bottom }}px;
+    --sk-padding-top: {{ section.settings.padding_top }}px;
+  }
+{% when 'pages-skilk-instagram-button' %}
+  #shopify-section-{{ section.id }} {
+    --sk-button-gap: {{ section.settings.button_gap }}px;
+    --sk-button-height: {{ section.settings.button_height }}px;
+    --sk-button-width: {{ section.settings.button_width }}px;
+    --sk-corner-radius: {{ section.settings.corner_radius }}px;
+    --sk-icon-size: {{ section.settings.icon_size }}px;
+    --sk-mobile-button-height: {{ section.settings.mobile_button_height }}px;
+    --sk-mobile-button-width: {{ section.settings.mobile_button_width }}px;
+    --sk-mobile-gap: {{ section.settings.mobile_gap }}px;
+    --sk-mobile-icon-size: {{ section.settings.mobile_icon_size }}px;
+    --sk-mobile-text-size: {{ section.settings.mobile_text_size }}px;
+    --sk-text-size: {{ section.settings.text_size }}px;
+  }
+{% when 'pages-banner' %}
+  #shopify-section-{{ section.id }} {
+    --sk-banner-opacity: {{ section.settings.image_overlay_opacity | divided_by: 100.0 }};
+    {% if section.settings.image_height == 'adapt' and section.settings.image != blank %}--sk-banner-ratio: {{ 1 | divided_by: section.settings.image.aspect_ratio | times: 100 }}%;{% endif %}
+  }
+
+{% when 'pages-image-text' or 'pages-collapsible' %}
+  #shopify-section-{{ section.id }} { {% if section.settings.image != blank %}--sk-image-ratio: {{ 1 | divided_by: section.settings.image.aspect_ratio | times: 100 }}%;{% endif %} }
+{% when 'pages-article' %}
+  #shopify-section-{{ section.id }} { {% if article.image %}--sk-image-ratio: {{ 1 | divided_by: article.image.aspect_ratio | times: 100 }}%;{% endif %} }
+{% when 'pages-multicolumn' %}
+  {% assign sk_highest_ratio = 0 %}
+  {% for block in section.blocks %}{% if block.settings.image.aspect_ratio > sk_highest_ratio %}{% assign sk_highest_ratio = block.settings.image.aspect_ratio %}{% endif %}{% endfor %}
+  #shopify-section-{{ section.id }} { {% if sk_highest_ratio > 0 %}--sk-image-ratio: {{ 1 | divided_by: sk_highest_ratio | times: 100 }}%;{% endif %} }
+
+{% when 'pages-article-card' %}
+  #shopify-section-{{ section.id }} .sk-article-card-{{ article.id }} {
+    --ratio-percent: {{ 1 | divided_by: ratio | times: 100 }}%;
+    {% if article.image %}--sk-article-image-ratio: {{ 1 | divided_by: article.image.aspect_ratio | times: 100 }}%;{% endif %}
+  }
+
+  {% when 'commerce-collection' %}
+  #shopify-section-{{ section.id }} {
+    --sk-collection-content-width: {{ section.settings.content_width }};
+    --sk-collection-description-size: {{ section.settings.description_size }};
+    --sk-collection-desktop-image-box-height: {{ section.settings.desktop_image_box_height }};
+    --sk-collection-desktop-image-height: {{ section.settings.desktop_image_height }};
+    --sk-collection-desktop-image-width: {{ section.settings.desktop_image_width }};
+    --sk-collection-eyebrow-size: {{ section.settings.eyebrow_size }};
+    --sk-collection-eyebrow-spacing: {{ section.settings.eyebrow_spacing }};
+    --sk-collection-header-bottom-spacing: {{ section.settings.header_bottom_spacing }};
+    {% if section.settings.use_brand_palette %}
+    --sk-collection-background: var(--color-bg);
+    --sk-collection-image-box-background: var(--color-surface);
+    {% else %}
+    --sk-collection-background: {{ section.settings.section_background }};
+    --sk-collection-image-box-background: {{ section.settings.image_box_background }};
+    {% endif %}
+    --sk-collection-image-box-radius: {{ section.settings.image_box_radius }};
+    --sk-collection-label-size: {{ section.settings.label_size }};
+    --sk-collection-mobile-description-size: {{ section.settings.mobile_description_size }};
+    --sk-collection-mobile-eyebrow-size: {{ section.settings.mobile_eyebrow_size }};
+    --sk-collection-mobile-header-bottom-spacing: {{ section.settings.mobile_header_bottom_spacing }};
+    --sk-collection-mobile-image-box-height: {{ section.settings.mobile_image_box_height }};
+    --sk-collection-mobile-image-height: {{ section.settings.mobile_image_height }};
+    --sk-collection-mobile-image-width: {{ section.settings.mobile_image_width }};
+    --sk-collection-mobile-label-size: {{ section.settings.mobile_label_size }};
+    --sk-collection-mobile-padding-bottom: {{ section.settings.mobile_padding_bottom }};
+    --sk-collection-mobile-padding-top: {{ section.settings.mobile_padding_top }};
+    --sk-collection-mobile-price-size: {{ section.settings.mobile_price_size }};
+    --sk-collection-mobile-product-1-scale-divided-by-100-0: {{ section.settings.mobile_product_1_scale | divided_by: 100.0 }};
+    --sk-collection-mobile-product-2-scale-divided-by-100-0: {{ section.settings.mobile_product_2_scale | divided_by: 100.0 }};
+    --sk-collection-mobile-product-gap: {{ section.settings.mobile_product_gap }};
+    --sk-collection-mobile-product-title-size: {{ section.settings.mobile_product_title_size }};
+    --sk-collection-mobile-subtitle-size: {{ section.settings.mobile_subtitle_size }};
+    --sk-collection-mobile-title-size: {{ section.settings.mobile_title_size }};
+    --sk-collection-padding-bottom: {{ section.settings.padding_bottom }};
+    --sk-collection-padding-top: {{ section.settings.padding_top }};
+    --sk-collection-price-size: {{ section.settings.price_size }};
+    --sk-collection-price-size-minus-3: {{ section.settings.price_size | minus: 3 }};
+    --sk-collection-product-1-scale-divided-by-100-0: {{ section.settings.product_1_scale | divided_by: 100.0 }};
+    --sk-collection-product-1-scale-plus-2-divided-by-100-0: {{ section.settings.product_1_scale | plus: 2 | divided_by: 100.0 }};
+    --sk-collection-product-2-scale-divided-by-100-0: {{ section.settings.product_2_scale | divided_by: 100.0 }};
+    --sk-collection-product-2-scale-plus-2-divided-by-100-0: {{ section.settings.product_2_scale | plus: 2 | divided_by: 100.0 }};
+    --sk-collection-product-gap: {{ section.settings.product_gap }};
+    --sk-collection-product-text-spacing: {{ section.settings.product_text_spacing }};
+    --sk-collection-product-title-size: {{ section.settings.product_title_size }};
+    --sk-collection-subtitle-size: {{ section.settings.subtitle_size }};
+    --sk-collection-subtitle-spacing: {{ section.settings.subtitle_spacing }};
+    --sk-collection-tablet-image-box-height: {{ section.settings.tablet_image_box_height }};
+    --sk-collection-title-size: {{ section.settings.title_size }};
+    --sk-collection-toolbar-height: {{ section.settings.toolbar_height }};
+  }
+  {% when 'commerce-ingredients' %}
+  #shopify-section-{{ section.id }} {
+    --sk-ingredient-caption-alignment: {{ section.settings.caption_alignment }};
+    --sk-ingredient-caption-color: {{ section.settings.caption_color }};
+    --sk-ingredient-caption-size: {{ section.settings.caption_size }};
+    --sk-ingredient-desktop-width-percent: {{ section.settings.desktop_width_percent }};
+    --sk-ingredient-image-border-radius: {{ section.settings.image_border_radius }};
+    --sk-ingredient-photo-spacing: {{ section.settings.photo_spacing }};
+    --sk-ingredient-subtitle-color: {{ section.settings.subtitle_color }};
+    --sk-ingredient-subtitle-size: {{ section.settings.subtitle_size }};
+    --sk-ingredient-text-alignment: {{ section.settings.text_alignment }};
+    --sk-ingredient-title-color: {{ section.settings.title_color }};
+    --sk-ingredient-title-font-fallback-families: {{ section.settings.title_font.fallback_families }};
+    --sk-ingredient-title-font-family: {{ section.settings.title_font.family }};
+    --sk-ingredient-title-font-weight: {{ section.settings.title_font.weight }};
+    --sk-ingredient-title-size: {{ section.settings.title_size }};
+  }
+  {% when 'commerce-product' %}
+  {% for media in product.media %}
+    #shopify-section-{{ section.id }} [data-sk-media-id="{{ media.id }}"] {
+      --ratio: {{ media.aspect_ratio | default: 1.0 }};
+      --preview-ratio: {{ media.preview_image.aspect_ratio | default: 1.0 }};
+      --sk-media-padding: {{ 1 | divided_by: media.aspect_ratio | times: 100 }}%;
+    }
+  {% endfor %}
+  {% if product.metafields.reviews.rating.value != blank %}
+    {% liquid
+      assign sk_rating_decimal = 0
+      assign sk_decimal = product.metafields.reviews.rating.value.rating | modulo: 1
+      if sk_decimal >= 0.3 and sk_decimal <= 0.7
+        assign sk_rating_decimal = 0.5
+      elsif sk_decimal > 0.7
+        assign sk_rating_decimal = 1
+      endif
+    %}
+    #shopify-section-{{ section.id }} .rating-star {
+      --rating: {{ product.metafields.reviews.rating.value.rating | floor }};
+      --rating-max: {{ product.metafields.reviews.rating.value.scale_max }};
+      --rating-decimal: {{ sk_rating_decimal }};
+    }
+  {% endif %}
+  {% when 'commerce-card' %}
+  {% if card_product.metafields.reviews.rating.value != blank %}
+  {% liquid
+    assign sk_card_rating_decimal = 0
+    assign sk_card_decimal = card_product.metafields.reviews.rating.value.rating | modulo: 1
+    if sk_card_decimal >= 0.3 and sk_card_decimal <= 0.7
+      assign sk_card_rating_decimal = 0.5
+    elsif sk_card_decimal > 0.7
+      assign sk_card_rating_decimal = 1
+    endif
+  %}
+  {% endif %}
+  [data-sk-card-key="{{ card_key }}"] {
+    --ratio-percent: {{ 1 | divided_by: card_ratio | times: 100 }}%;
+    {% if card_product.metafields.reviews.rating.value != blank %}
+      --rating: {{ card_product.metafields.reviews.rating.value.rating | floor }};
+      --rating-max: {{ card_product.metafields.reviews.rating.value.scale_max }};
+      --rating-decimal: {{ sk_card_rating_decimal }};
+    {% endif %}
+  }
+
+  {% when 'pages-three-photos' %}
+  [data-sk-three="{{ block.id }}"] {
+    --sk-three-width: {{ block.settings.desktop_width_percent }}%;
+    --sk-three-title-spacing: {{ block.settings.title_spacing }}px;
+    --sk-three-title-size: {{ block.settings.title_size }}px;
+    --sk-three-gap: {{ block.settings.gap }}px;
+    --sk-three-radius: {{ block.settings.border_radius }}px;
+    --sk-three-ratio: {{ block.settings.aspect_ratio }};
+    --sk-three-mobile-columns: {{ block.settings.columns_mobile }};
+    {% if block.settings.use_brand_palette == false %}--sk-three-title-color: {{ block.settings.title_color }};{% endif %}
+  }
+{% when 'dawn-password' %}
+    {%- liquid
+      assign body_font_bold = settings.type_body_font | font_modify: 'weight', 'bold'
+      assign body_font_italic = settings.type_body_font | font_modify: 'style', 'italic'
+      assign body_font_bold_italic = body_font_bold | font_modify: 'style', 'italic'
+    %}
+      {{ settings.type_body_font | font_face: font_display: 'swap' }}
+      {{ body_font_bold | font_face: font_display: 'swap' }}
+      {{ body_font_italic | font_face: font_display: 'swap' }}
+      {{ body_font_bold_italic | font_face: font_display: 'swap' }}
+      {{ settings.type_header_font | font_face: font_display: 'swap' }}
+
+      {% assign scheme_classes = '' %}{% for scheme in settings.color_schemes -%}
+        {% assign scheme_classes = scheme_classes | append: ', .color-' | append: scheme.id %}
+        {% if forloop.index == 1 -%}
+          :root,
+        {%- endif %}
+        .color-{{ scheme.id }} {
+          --color-background: {{ scheme.settings.background.red }},{{ scheme.settings.background.green }},{{ scheme.settings.background.blue }};
+          {% if scheme.settings.background_gradient != empty %}
+            --gradient-background: {{ scheme.settings.background_gradient }};
+          {% else %}
+            --gradient-background: {{ scheme.settings.background }};
+          {% endif %}
+          --color-foreground: {{ scheme.settings.text.red }},{{ scheme.settings.text.green }},{{ scheme.settings.text.blue }};
+          --color-shadow: {{ scheme.settings.shadow.red }},{{ scheme.settings.shadow.green }},{{ scheme.settings.shadow.blue }};
+          --color-button: {{ scheme.settings.button.red }},{{ scheme.settings.button.green }},{{ scheme.settings.button.blue }};
+          --color-button-text: {{ scheme.settings.button_label.red }},{{ scheme.settings.button_label.green }},{{ scheme.settings.button_label.blue }};
+          --color-secondary-button: {{ scheme.settings.background.red }},{{ scheme.settings.background.green }},{{ scheme.settings.background.blue }};
+          --color-secondary-button-text: {{ scheme.settings.secondary_button_label.red }},{{ scheme.settings.secondary_button_label.green }},{{ scheme.settings.secondary_button_label.blue }};
+          --color-link: {{ scheme.settings.secondary_button_label.red }},{{ scheme.settings.secondary_button_label.green }},{{ scheme.settings.secondary_button_label.blue }};
+          --color-badge-foreground: {{ scheme.settings.text.red }},{{ scheme.settings.text.green }},{{ scheme.settings.text.blue }};
+          --color-badge-background: {{ scheme.settings.background.red }},{{ scheme.settings.background.green }},{{ scheme.settings.background.blue }};
+          --color-badge-border: {{ scheme.settings.text.red }},{{ scheme.settings.text.green }},{{ scheme.settings.text.blue }};
+          --payment-terms-background-color: rgb({{ scheme.settings.background.rgb }});
+        }
+      {% endfor %}
+
+      {{ scheme_classes | prepend: 'body' }} {
+        color: rgba(var(--color-foreground), 0.75);
+        background-color: rgb(var(--color-background));
+      }
+
+      :root {
+        --font-body-family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+        --font-body-style: {{ settings.type_body_font.style }};
+        --font-body-weight: {{ settings.type_body_font.weight }};
+
+        --font-heading-family: {{ settings.type_header_font.family }}, {{ settings.type_header_font.fallback_families }};
+        --font-heading-style: {{ settings.type_header_font.style }};
+        --font-heading-weight: {{ settings.type_header_font.weight }};
+
+        --font-body-scale: {{ settings.body_scale | divided_by: 100.0 }};
+        --font-heading-scale: {{ settings.heading_scale | times: 1.0 | divided_by: settings.body_scale }};
+        --media-padding: {{ settings.media_padding }}px;
+        --media-border-opacity: {{ settings.media_border_opacity | divided_by: 100.0 }};
+        --media-border-width: {{ settings.media_border_thickness }}px;
+        --media-radius: {{ settings.media_radius }}px;
+        --media-shadow-opacity: {{ settings.media_shadow_opacity | divided_by: 100.0 }};
+        --media-shadow-horizontal-offset: {{ settings.media_shadow_horizontal_offset }}px;
+        --media-shadow-vertical-offset: {{ settings.media_shadow_vertical_offset }}px;
+        --media-shadow-blur-radius: {{ settings.media_shadow_blur }}px;
+        --media-shadow-visible: {% if settings.media_shadow_opacity > 0 %}1{% else %}0{% endif %};
+
+        --page-width: {{ settings.page_width | divided_by: 10 }}rem;
+        --page-width-margin: {% if settings.page_width == '1600' %}2{% else %}0{% endif %}rem;
+
+        --product-card-image-padding: {{ settings.card_image_padding | divided_by: 10.0 }}rem;
+        --product-card-corner-radius: {{ settings.card_corner_radius | divided_by: 10.0 }}rem;
+        --product-card-text-alignment: {{ settings.card_text_alignment }};
+        --product-card-border-width: {{ settings.card_border_thickness | divided_by: 10.0 }}rem;
+        --product-card-border-opacity: {{ settings.card_border_opacity | divided_by: 100.0 }};
+        --product-card-shadow-opacity: {{ settings.card_shadow_opacity | divided_by: 100.0 }};
+        --product-card-shadow-visible: {% if settings.card_shadow_opacity > 0 %}1{% else %}0{% endif %};
+        --product-card-shadow-horizontal-offset: {{ settings.card_shadow_horizontal_offset | divided_by: 10.0 }}rem;
+        --product-card-shadow-vertical-offset: {{ settings.card_shadow_vertical_offset | divided_by: 10.0 }}rem;
+        --product-card-shadow-blur-radius: {{ settings.card_shadow_blur | divided_by: 10.0 }}rem;
+
+        --collection-card-image-padding: {{ settings.collection_card_image_padding | divided_by: 10.0 }}rem;
+        --collection-card-corner-radius: {{ settings.collection_card_corner_radius | divided_by: 10.0 }}rem;
+        --collection-card-text-alignment: {{ settings.collection_card_text_alignment }};
+        --collection-card-border-width: {{ settings.collection_card_border_thickness | divided_by: 10.0 }}rem;
+        --collection-card-border-opacity: {{ settings.collection_card_border_opacity | divided_by: 100.0 }};
+        --collection-card-shadow-opacity: {{ settings.collection_card_shadow_opacity | divided_by: 100.0 }};
+        --collection-card-shadow-visible: {% if settings.collection_card_shadow_opacity > 0 %}1{% else %}0{% endif %};
+        --collection-card-shadow-horizontal-offset: {{ settings.collection_card_shadow_horizontal_offset | divided_by: 10.0 }}rem;
+        --collection-card-shadow-vertical-offset: {{ settings.collection_card_shadow_vertical_offset | divided_by: 10.0 }}rem;
+        --collection-card-shadow-blur-radius: {{ settings.collection_card_shadow_blur | divided_by: 10.0 }}rem;
+
+        --blog-card-image-padding: {{ settings.blog_card_image_padding | divided_by: 10.0 }}rem;
+        --blog-card-corner-radius: {{ settings.blog_card_corner_radius | divided_by: 10.0 }}rem;
+        --blog-card-text-alignment: {{ settings.blog_card_text_alignment }};
+        --blog-card-border-width: {{ settings.blog_card_border_thickness | divided_by: 10.0 }}rem;
+        --blog-card-border-opacity: {{ settings.blog_card_border_opacity | divided_by: 100.0 }};
+        --blog-card-shadow-opacity: {{ settings.blog_card_shadow_opacity | divided_by: 100.0 }};
+        --blog-card-shadow-visible: {% if settings.blog_card_shadow_opacity > 0 %}1{% else %}0{% endif %};
+        --blog-card-shadow-horizontal-offset: {{ settings.blog_card_shadow_horizontal_offset | divided_by: 10.0 }}rem;
+        --blog-card-shadow-vertical-offset: {{ settings.blog_card_shadow_vertical_offset | divided_by: 10.0 }}rem;
+        --blog-card-shadow-blur-radius: {{ settings.blog_card_shadow_blur | divided_by: 10.0 }}rem;
+
+        --badge-corner-radius: {{ settings.badge_corner_radius | divided_by: 10.0 }}rem;
+
+        --spacing-sections-desktop: {{ settings.spacing_sections }}px;
+        --spacing-sections-mobile: {% if settings.spacing_sections < 24 %}{{ settings.spacing_sections }}{% else %}{{ settings.spacing_sections | times: 0.7 | round | at_least: 20 }}{% endif %}px;
+
+        --grid-desktop-vertical-spacing: {{ settings.spacing_grid_vertical }}px;
+        --grid-desktop-horizontal-spacing: {{ settings.spacing_grid_horizontal }}px;
+        --grid-mobile-vertical-spacing: {{ settings.spacing_grid_vertical | divided_by: 2 }}px;
+        --grid-mobile-horizontal-spacing: {{ settings.spacing_grid_horizontal | divided_by: 2 }}px;
+
+        --text-boxes-border-opacity: {{ settings.text_boxes_border_opacity | divided_by: 100.0 }};
+        --text-boxes-border-width: {{ settings.text_boxes_border_thickness }}px;
+        --text-boxes-radius: {{ settings.text_boxes_radius }}px;
+        --text-boxes-shadow-opacity: {{ settings.text_boxes_shadow_opacity | divided_by: 100.0 }};
+        --text-boxes-shadow-visible: {% if settings.text_boxes_shadow_opacity > 0 %}1{% else %}0{% endif %};
+        --text-boxes-shadow-horizontal-offset: {{ settings.text_boxes_shadow_horizontal_offset }}px;
+        --text-boxes-shadow-vertical-offset: {{ settings.text_boxes_shadow_vertical_offset }}px;
+        --text-boxes-shadow-blur-radius: {{ settings.text_boxes_shadow_blur }}px;
+
+        --buttons-radius: {{ settings.buttons_radius }}px;
+        --buttons-radius-outset: {% if settings.buttons_radius > 0 %}{{ settings.buttons_radius | plus: settings.buttons_border_thickness }}{% else %}0{% endif %}px;
+        --buttons-border-width: {% if settings.buttons_border_opacity > 0 %}{{ settings.buttons_border_thickness }}{% else %}0{% endif %}px;
+        --buttons-border-opacity: {{ settings.buttons_border_opacity | divided_by: 100.0 }};
+        --buttons-shadow-opacity: {{ settings.buttons_shadow_opacity | divided_by: 100.0 }};
+        --buttons-shadow-visible: {% if settings.buttons_shadow_opacity > 0 %}1{% else %}0{% endif %};
+        --buttons-shadow-horizontal-offset: {{ settings.buttons_shadow_horizontal_offset }}px;
+        --buttons-shadow-vertical-offset: {{ settings.buttons_shadow_vertical_offset }}px;
+        --buttons-shadow-blur-radius: {{ settings.buttons_shadow_blur }}px;
+        --buttons-border-offset: {% if settings.buttons_radius > 0 or settings.buttons_shadow_opacity > 0 %}0.3{% else %}0{% endif %}px;
+
+        --inputs-radius: {{ settings.inputs_radius }}px;
+        --inputs-border-width: {{ settings.inputs_border_thickness }}px;
+        --inputs-border-opacity: {{ settings.inputs_border_opacity | divided_by: 100.0 }};
+        --inputs-shadow-opacity: {{ settings.inputs_shadow_opacity | divided_by: 100.0 }};
+        --inputs-shadow-horizontal-offset: {{ settings.inputs_shadow_horizontal_offset }}px;
+        --inputs-margin-offset: {% if settings.inputs_shadow_vertical_offset != 0 and settings.inputs_shadow_opacity > 0 %}{{ settings.inputs_shadow_vertical_offset | abs }}{% else %}0{% endif %}px;
+        --inputs-shadow-vertical-offset: {{ settings.inputs_shadow_vertical_offset }}px;
+        --inputs-shadow-blur-radius: {{ settings.inputs_shadow_blur }}px;
+        --inputs-radius-outset: {% if settings.inputs_radius > 0 %}{{ settings.inputs_radius | plus: settings.inputs_border_thickness }}{% else %}0{% endif %}px;
+
+        --variant-pills-radius: {{ settings.variant_pills_radius }}px;
+        --variant-pills-border-width: {{ settings.variant_pills_border_thickness }}px;
+        --variant-pills-border-opacity: {{ settings.variant_pills_border_opacity | divided_by: 100.0 }};
+        --variant-pills-shadow-opacity: {{ settings.variant_pills_shadow_opacity | divided_by: 100.0 }};
+        --variant-pills-shadow-horizontal-offset: {{ settings.variant_pills_shadow_horizontal_offset }}px;
+        --variant-pills-shadow-vertical-offset: {{ settings.variant_pills_shadow_vertical_offset }}px;
+        --variant-pills-shadow-blur-radius: {{ settings.variant_pills_shadow_blur }}px;
+      }
+
+{% when 'dawn-swatch' %}
+[data-sk-swatch="{{ swatch_key }}"] {
+ --swatch--background: {{ swatch_value }};
+ {% if swatch_focal_point %}--swatch-focal-point: {{ swatch_focal_point }};{% endif %}
+}
+{% when 'home-alt-founders' %}
+#shopify-section-{{ section.id }} {
+--founders-bg: {{ section.settings.background_color }};
+    --founders-blue: {{ section.settings.blue_color }};
+    --founders-gold: {{ section.settings.gold_color }};
+    --founders-body: {{ section.settings.body_color }};
+}
+{% when 'home-alt-made-in-korea' %}
+#shopify-section-{{ section.id }} {
+--cream: {{ section.settings.background_color }};
+    --blue: {{ section.settings.blue_color }};
+    --gold: {{ section.settings.gold_color }};
+    --body: {{ section.settings.body_color }};
+}
+{% when 'home-alt-scroll-hero' %}
+#shopify-section-{{ section.id }} {
+--skilk-scroll-length: {{ section.settings.scroll_length }};
+    --skilk-image-position-x: {{ section.settings.image_position_x }}%;
+    --skilk-image-position-y: {{ section.settings.image_position_y }}%;
+}
+{% for block in section.blocks %}
+#shopify-section-{{ section.id }} .skilk-alt-block-{{ block.id }} {
+{% if block.type == 'frame_text' %}
+--text-color: {{ block.settings.text_color }};
+              --text-bg: {{ block.settings.background_color }};
+              --text-bg-opacity: {{ block.settings.background_opacity | divided_by: 100.0 }};
+              --text-width: {{ block.settings.text_width }}px;
+              --mobile-text-width: {{ block.settings.mobile_text_width }}px;
+              --text-align: {{ block.settings.text_alignment }};
+              --text-offset-x: {{ block.settings.offset_x }}px;
+              --text-offset-y: {{ block.settings.offset_y }}px;
+              --text-vertical: {{ block.settings.vertical_position }}%;
+              --frame-heading-size: {{ block.settings.heading_size }}px;
+              --frame-body-size: {{ block.settings.body_size }}px;
+              --frame-text-color: {{ block.settings.text_color }};
+              --frame-glow-color: {{ block.settings.glow_color }};
+              --frame-glow-strength: {{ block.settings.glow_strength }}px;
+{% elsif block.type == 'frame_buttons' %}
+--buttons-offset-x: {{ block.settings.offset_x }}px;
+              --buttons-offset-y: {{ block.settings.offset_y }}px;
+              --buttons-width: {{ block.settings.buttons_width }}px;
+              --button-height: {{ block.settings.button_height }}px;
+              --button-text-size: {{ block.settings.button_text_size }}px;
+{% endif %}
+}
+{% endfor %}
+{% when 'home-alt-difference-teaser' %}
+#shopify-section-{{ section.id }} {
+--sk-bg: {{ section.settings.background_color }};
+    --sk-navy: {{ section.settings.text_color }};
+    --sk-gold: {{ section.settings.accent_color }};
+    --sk-pad-top: {{ section.settings.padding_top }}px;
+    --sk-pad-bottom: {{ section.settings.padding_bottom }}px;
+    --sk-max-width: {{ section.settings.max_width }}px;
+}
+{% when 'home-alt-star-divider' %}
+#shopify-section-{{ section.id }} {
+--sk-alt-star-background: {{ section.settings.background_color }};
+--sk-alt-star-background-color: {{ section.settings.background_color }};
+--sk-alt-star-spacing-top: {{ section.settings.spacing_top }}px;
+--sk-alt-star-spacing-bottom: {{ section.settings.spacing_bottom }}px;
+--sk-alt-star-divider-width: {{ section.settings.divider_width }}%;
+--sk-alt-star-star-gap: {{ section.settings.star_gap }}px;
+--sk-alt-star-blue-color: {{ section.settings.blue_color }};
+--sk-alt-star-star-size: {{ section.settings.star_size }}px;
+--sk-alt-star-mobile-spacing: {{ section.settings.mobile_spacing }}px;
+}
+
+  {% when 'commerce-alt-banner' %}
+  #shopify-section-{{ section.id }} { --sk-collection-shadow-offset: {{ settings.media_shadow_vertical_offset | at_least: 0 }}px; }
+  {% when 'commerce-alt-collage' %}
+  {% for block in section.blocks %}
+    {% liquid
+      assign sk_collage_image = block.settings.image
+      if block.type == 'video'
+        assign sk_collage_image = block.settings.cover_image
+      endif
+    %}
+    #shopify-section-{{ section.id }} [data-sk-collage-block="{{ block.id }}"] {
+      {% if sk_collage_image != blank %}
+        --ratio-percent: {{ 1 | divided_by: sk_collage_image.aspect_ratio | times: 100 }}%;
+      {% else %}
+        --ratio-percent: 100%;
+      {% endif %}
+    }
+  {% endfor %}
+
+{% when 'pages-alt-multirow' %}
+{% for block in section.blocks %}{% if block.settings.image != blank %}
+#shopify-section-{{ section.id }} [data-sk-multirow-block="{{ block.id }}"] { --sk-alt-ratio: {{ 1 | divided_by: block.settings.image.aspect_ratio | times: 100 }}%; }
+{% endif %}{% endfor %}
+
+{% when 'pages-alt-video' %}
+{% assign sk_alt_poster = section.settings.video.preview_image | default: section.settings.cover_image %}
+#shopify-section-{{ section.id }} { {% if sk_alt_poster != blank %}--ratio-percent: {{ 1 | divided_by: sk_alt_poster.aspect_ratio | times: 100 }}%;{% endif %} }
+
+{% when 'pages-alt-email-banner' %}
+#shopify-section-{{ section.id }} { --sk-alt-overlay: {{ section.settings.image_overlay_opacity | divided_by: 100.0 }}; {% if section.settings.image_height == 'adapt-image' and section.settings.image != blank %}--sk-alt-ratio: {{ 1 | divided_by: section.settings.image.aspect_ratio | times: 100 }}%;{% endif %} }
+
+{% when 'pages-alt-slideshow' %}
+#shopify-section-{{ section.id }} { {% if section.settings.slide_height == 'adapt_image' and section.blocks.first.settings.image != blank %}--sk-alt-ratio: {{ 1 | divided_by: section.blocks.first.settings.image.aspect_ratio | times: 100 }}%;{% endif %} }
+{% for block in section.blocks %}#shopify-section-{{ section.id }} [data-sk-alt-slide="{{ block.id }}"] { --sk-alt-overlay: {{ block.settings.image_overlay_opacity | divided_by: 100.0 }}; }{% endfor %}
+
+{% when 'pages-alt-1973057' %}
+[data-sk-alt-block="{{ block.id }}"] {
+    --sk-alt-1973057-0: {{ block.settings.spacing }}px;
+    --sk-alt-1973057-1: {{ block.settings.max_width }}px;
+    --sk-alt-1973057-2: {{ block.settings.border_radius }}px;
+    --sk-alt-1973057-3: {{ block.settings.aspect_ratio }};
+    --sk-alt-1973057-4: {{ block.settings.caption_size }}px;
+    --sk-alt-1973057-5: {{ block.settings.caption_color }};
+    --sk-alt-1973057-6: {{ block.settings.caption_alignment }};
+    --sk-alt-1973057-7: {{ block.settings.spacing_mobile }}px;
+}
+
+{% when 'pages-alt-216aea1' %}
+[data-sk-alt-block="{{ block.id }}"] {
+    --sk-alt-216aea1-0: {{ block.settings.desktop_width_percent }}%;
+    --sk-alt-216aea1-1: {{ block.settings.title_size }}px;
+    --sk-alt-216aea1-2: {{ block.settings.title_color }};
+    --sk-alt-216aea1-3: {{ block.settings.image_max_width }}px;
+    --sk-alt-216aea1-4: {{ block.settings.aspect_ratio }};
+    --sk-alt-216aea1-5: {{ block.settings.border_radius }}px;
+    --sk-alt-216aea1-6: {{ block.settings.transition_duration }}s;
+    --sk-alt-216aea1-7: {{ block.settings.subtitle_background }};
+    --sk-alt-216aea1-8: {{ block.settings.subtitle_color }};
+    --sk-alt-216aea1-9: {{ block.settings.subtitle_size }}px;
+    --sk-alt-216aea1-10: {{ block.settings.button_color }};
+    --sk-alt-216aea1-11: {{ block.settings.button_text_color }};
+    --sk-alt-216aea1-12: {{ block.settings.button_hover_color }};
+    --sk-alt-216aea1-13: {{ block.settings.dot_color }};
+    --sk-alt-216aea1-14: {{ block.settings.dot_active_color }};
+}
+
+{% when 'pages-alt-9026cda' %}
+[data-sk-alt-block="{{ block.id }}"] {
+    --sk-alt-9026cda-0: {{ block.settings.desktop_width_percent }}%;
+    --sk-alt-9026cda-1: {{ block.settings.section_padding }}px;
+    --sk-alt-9026cda-2: {{ block.settings.image_spacing }}px;
+    --sk-alt-9026cda-3: {{ block.settings.text_spacing }}px;
+    --sk-alt-9026cda-4: {{ block.settings.image_aspect_ratio }};
+    --sk-alt-9026cda-5: {{ block.settings.image_border_radius }}px;
+    --sk-alt-9026cda-6: {{ block.settings.text_size }}px;
+    --sk-alt-9026cda-7: {{ block.settings.text_color }};
+    --sk-alt-9026cda-8: {{ block.settings.text_alignment }};
+    --sk-alt-9026cda-9: {{ block.settings.image_spacing | divided_by: 2  }}px;
+    --sk-alt-9026cda-10: {{ block.settings.image_spacing | times: 0.75  }}px;
+    --sk-alt-9026cda-11: {{ block.settings.text_size | times: 0.9  }}px;
+}
+
+{% endcase %}
+{% endstyle %}

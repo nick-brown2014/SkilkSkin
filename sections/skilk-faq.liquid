@@ -1,0 +1,168 @@
+{% render 'skilk-style-settings', section: section, component: 'home-editorial' %}
+<section class="skilk-faq" id="faq" aria-label="{{ section.settings.heading | replace: '<br>', ' ' | strip_html | escape }}">
+  <div class="skilk-faq__inner">
+    <div class="skilk-faq__head">
+      {%- if section.settings.eyebrow != blank -%}
+        <span class="skilk-eyebrow">{{ section.settings.eyebrow }}</span>
+      {%- endif -%}
+      <h2 class="skilk-faq__title">{{ section.settings.heading | remove: '<p>' | remove: '</p>' }}</h2>
+      {%- if section.settings.caption != blank -%}
+        <p class="skilk-faq__caption">{{ section.settings.caption }}</p>
+      {%- endif -%}
+    </div>
+    <div class="skilk-faq__list">{% content_for 'blocks' %}</div>
+  </div>
+</section>
+
+
+
+{% schema %}
+{
+  "name": "Skilk FAQ",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Good to know"
+    },
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "<p>Questions,<br>answered.</p>"
+    },
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "Caption",
+      "default": "Everything you need to know about The Complete Duo."
+    },
+    {
+      "type": "header",
+      "content": "Layout and spacing"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Heading size",
+      "min": 24,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 42
+    },
+    {
+      "type": "range",
+      "id": "mobile_title_size",
+      "label": "Mobile heading size",
+      "min": 24,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile top spacing",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom spacing",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    }
+  ],
+  "blocks": [
+    {
+      "type": "skilk-faq-item"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Skilk FAQ",
+      "blocks": [
+        {
+          "type": "skilk-faq-item",
+          "settings": {
+            "question": "What makes Skilk Skin different from regular wipes?",
+            "answer": "<p>Unlike traditional wipes, The Complete Duo is designed with skincare-first ingredients and convenience in mind. Skilk Skin is non-toxic, cruelty free, vegan, and the wipes are biodegradable under certain conditions. It’s not just about removing dirt—it’s about actually caring for your skin while you’re on the move and the environment. </p>",
+            "open": true
+          }
+        },
+        {
+          "type": "skilk-faq-item",
+          "settings": {
+            "question": "Can I use this instead of washing my face?",
+            "answer": "<p>Absolutely! The Complete Duo is perfect for when you don't have access to a sink or need a quick refresh. </p>",
+            "open": false
+          }
+        },
+        {
+          "type": "skilk-faq-item",
+          "settings": {
+            "question": "Is it safe for sensitive skin?",
+            "answer": "<p>Yes! Our formula is designed to be gentle and suitable for most skin types, including sensitive skin. If you have very sensitive skin, we always recommend doing a patch test first.</p>",
+            "open": false
+          }
+        },
+        {
+          "type": "skilk-faq-item",
+          "settings": {
+            "question": "When should I use Skilk Skin?",
+            "answer": "<p>The Complete Duo is perfect for...</p><ul><li>Post-workouts to prevent breakouts caused by sweat</li><li>Long travel days or to pack for trips to avoid bringing multiple products</li><li>After late nights out or long days when skincare feels like a feat</li><li>Whenever you need a quick refresh!</li></ul>",
+            "open": false
+          }
+        },
+        {
+          "type": "skilk-faq-item",
+          "settings": {
+            "question": "Does it remove makeup?",
+            "answer": "<p>Yes, it removes makeup while refreshing your skin.</p>",
+            "open": false
+          }
+        },
+        {
+          "type": "skilk-faq-item",
+          "settings": {
+            "question": "Why Korean Skincare?",
+            "answer": "<p>Korean skincare manufacturers set the global standard for effective, gentle skincare, with alternatives to harsh chemicals that have real results. Korean skincare is known for its innovation, high-quality ingredients, and skin-first approach which is what we wanted for Skilk Skin.</p>",
+            "open": false
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

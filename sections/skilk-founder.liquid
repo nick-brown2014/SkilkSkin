@@ -1,0 +1,204 @@
+{% render 'skilk-style-settings', section: section, component: 'home-editorial' %}
+{%- liquid
+  assign img = section.settings.image | default: images['Skilk_Skin_founders_Jordan_and_Blake_Skilken.jpg']
+-%}
+<section class="skilk-founder skilk-founder--{{ section.settings.image_side }}" id="founders" aria-label="{{ section.settings.heading | replace: '<br>', ' ' | strip_html | escape }}">
+  <div class="skilk-founder__media">
+    {%- if img -%}
+      {{ img | image_url: width: 1100 | image_tag:
+        widths: '480,760,1100', sizes: '(max-width: 760px) 100vw, 50vw',
+        class: 'skilk-founder__img', alt: img.alt, loading: 'lazy' }}
+    {%- endif -%}
+  </div>
+
+  <div class="skilk-founder__body">
+    {%- if section.settings.eyebrow != blank -%}
+      <span class="skilk-eyebrow">{{ section.settings.eyebrow }}</span>
+    {%- endif -%}
+    <h2 class="skilk-founder__title">{{ section.settings.heading | remove: '<p>' | remove: '</p>' }}</h2>
+    {%- if section.settings.names != blank -%}<p class="skilk-founder__names">{{ section.settings.names }}</p>{%- endif -%}
+    {%- if section.settings.subline != blank -%}<p class="skilk-founder__subline">{{ section.settings.subline }}</p>{%- endif -%}
+    <div class="skilk-founder__lead">{{ section.settings.body }}</div>
+    <div class="skilk-founder__proof">{% content_for 'blocks' %}</div>
+    {%- if section.settings.cta_label != blank -%}
+      <a class="skilk-founder__cta" href="{{ section.settings.cta_link | default: '#' }}">{{ section.settings.cta_label }} →</a>
+    {%- endif -%}
+  </div>
+</section>
+
+
+
+{% schema %}
+{
+  "name": "Skilk Founder",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Our Story"
+    },
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "<p>Built by former D1 athlete sisters.</p>"
+    },
+    {
+      "type": "text",
+      "id": "names",
+      "label": "Founder names",
+      "default": "Jordan & Blake Skilken"
+    },
+    {
+      "type": "text",
+      "id": "subline",
+      "label": "Founder role",
+      "default": "Former D1 Athletes / Founders"
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "Body",
+      "default": "<p>Jordan and Blake built Skilk after years of balancing workouts, travel, chlorine, sweat, and late nights with skincare routines that were too hard to keep. Three years in the making — created from the routine problem we kept running into.</p>"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Founder image"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "CTA label",
+      "default": "Meet Jordan & Blake"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA link"
+    },
+    {
+      "type": "header",
+      "content": "Layout and spacing"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Heading size",
+      "min": 24,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 42
+    },
+    {
+      "type": "range",
+      "id": "mobile_title_size",
+      "label": "Mobile heading size",
+      "min": 24,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile top spacing",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom spacing",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "select",
+      "id": "image_side",
+      "label": "Desktop image position",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "skilk-stat"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Skilk Founder",
+      "blocks": [
+        {
+          "type": "skilk-stat",
+          "settings": {
+            "icon": "trophy",
+            "label": "Former D1 Athletes"
+          }
+        },
+        {
+          "type": "skilk-stat",
+          "settings": {
+            "icon": "clock",
+            "label": "3-Year Formulation Process"
+          }
+        },
+        {
+          "type": "skilk-stat",
+          "settings": {
+            "icon": "pin",
+            "label": "Made in Korea"
+          }
+        },
+        {
+          "type": "skilk-stat",
+          "settings": {
+            "icon": "bulb",
+            "label": "Built From a Real Routine Problem"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

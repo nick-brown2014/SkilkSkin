@@ -1,0 +1,421 @@
+{% render 'skilk-style-settings', section: section, component: 'home-standards-ticker' %}
+{% comment %}
+  SKILK Standards Ticker
+
+  Behavior:
+  - Starts paused at the true beginning.
+  - Begins only when first entering the viewport.
+  - Starts once only.
+  - Continues infinitely after that.
+  - Does NOT restart when scrolling away and back.
+{% endcomment %}
+
+<section
+  id="SkilkStandardsTicker-{{ section.id }}"
+  class="skilk-standards-ticker{% if section.settings.calm_style %} skilk-standards-ticker--calm{% endif %}{% if section.settings.show_warning_icon %} skilk-standards-ticker--warning{% endif %}"
+>
+  <div class="skilk-standards-ticker__viewport">
+
+    <div class="skilk-standards-ticker__track">
+
+      <!-- FIRST COPY -->
+      <div class="skilk-standards-ticker__group">
+        {% for block in section.blocks %}
+          {% if block.type == 'standard' %}
+            <div
+              class="skilk-standards-ticker__item"
+              {{ block.shopify_attributes }}
+            >
+              <span class="skilk-standards-ticker__text">
+                {{ block.settings.text }}
+              </span>
+
+              {% unless forloop.last %}
+                <span
+                  class="skilk-standards-ticker__separator"
+                  aria-hidden="true"
+                >
+                  {{ section.settings.separator }}
+                </span>
+              {% endunless %}
+            </div>
+          {% endif %}
+        {% endfor %}
+
+        {% if section.blocks.size > 0 %}
+          <span
+            class="skilk-standards-ticker__separator"
+            aria-hidden="true"
+          >
+            {{ section.settings.separator }}
+          </span>
+        {% endif %}
+      </div>
+
+      <!-- SECOND IDENTICAL COPY -->
+      <div
+        class="skilk-standards-ticker__group"
+        aria-hidden="true"
+      >
+        {% for block in section.blocks %}
+          {% if block.type == 'standard' %}
+            <div class="skilk-standards-ticker__item">
+              <span class="skilk-standards-ticker__text">
+                {{ block.settings.text }}
+              </span>
+
+              {% unless forloop.last %}
+                <span
+                  class="skilk-standards-ticker__separator"
+                  aria-hidden="true"
+                >
+                  {{ section.settings.separator }}
+                </span>
+              {% endunless %}
+            </div>
+          {% endif %}
+        {% endfor %}
+
+        {% if section.blocks.size > 0 %}
+          <span
+            class="skilk-standards-ticker__separator"
+            aria-hidden="true"
+          >
+            {{ section.settings.separator }}
+          </span>
+        {% endif %}
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+
+
+
+
+<script>
+  (() => {
+
+    const sectionId = 'SkilkStandardsTicker-{{ section.id }}';
+
+    /*
+      Shopify's theme editor can re-render a section
+      without performing a full page reload.
+
+      So this function can safely be called again.
+    */
+
+    function initSkilkStandardsTicker() {
+
+      const ticker = document.getElementById(sectionId);
+
+      if (!ticker) return;
+
+
+      /*
+        If this specific rendered element has already
+        been initialized, don't attach another observer.
+      */
+
+      if (ticker.dataset.skilkTickerInitialized === 'true') {
+        return;
+      }
+
+      ticker.dataset.skilkTickerInitialized = 'true';
+
+
+      /*
+        IMPORTANT:
+
+        We deliberately do NOT add "is-started"
+        immediately.
+
+        Therefore the animation remains paused at:
+
+        translateX(0)
+
+        until the ticker actually becomes visible.
+      */
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+
+          entries.forEach((entry) => {
+
+            if (!entry.isIntersecting) return;
+
+
+            /*
+              This is the FIRST time the ticker appears.
+
+              Begin from the true start.
+            */
+
+            ticker.classList.add('is-started');
+
+
+            /*
+              Disconnect permanently.
+
+              This means:
+
+              scroll down → starts
+
+              scroll farther down → keeps running
+
+              scroll back up → keeps running
+
+              scroll down again → DOES NOT restart
+            */
+
+            observer.disconnect();
+
+          });
+
+        },
+        {
+          root: null,
+
+          /*
+            Start once roughly 10% of the ticker
+            has entered the screen.
+          */
+
+          threshold: 0.1
+        }
+      );
+
+
+      observer.observe(ticker);
+    }
+
+
+    /*
+      Standard storefront page load
+    */
+
+    if (document.readyState === 'loading') {
+
+      document.addEventListener(
+        'DOMContentLoaded',
+        initSkilkStandardsTicker,
+        {
+          once: true
+        }
+      );
+
+    } else {
+
+      initSkilkStandardsTicker();
+
+    }
+
+
+    /*
+      Shopify Theme Editor support.
+
+      Shopify can dynamically re-render sections
+      while you're editing them.
+    */
+
+    document.addEventListener(
+      'shopify:section:load',
+      (event) => {
+
+        if (
+          event.target &&
+          event.target.querySelector &&
+          (
+            event.target.id === sectionId ||
+            event.target.querySelector('#' + sectionId)
+          )
+        ) {
+          initSkilkStandardsTicker();
+        }
+
+      }
+    );
+
+  })();
+</script>
+
+
+
+
+
+{% schema %}
+{
+  "name": "SKILK Standards Ticker",
+  "tag": "section",
+  "class": "skilk-standards-ticker-section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "calm_style",
+      "label": "Use a calm, static standards strip",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Ticker appearance"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_warning_icon",
+      "label": "Show fixed caution icon",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#001F66"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "text",
+      "id": "separator",
+      "label": "Separator",
+      "default": "\u2726"
+    },
+    {
+      "type": "range",
+      "id": "ticker_height",
+      "label": "Desktop height",
+      "min": 40,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Desktop font size",
+      "min": 14,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "item_gap",
+      "label": "Desktop spacing",
+      "min": 10,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "header",
+      "content": "Mobile"
+    },
+    {
+      "type": "range",
+      "id": "mobile_height",
+      "label": "Mobile height",
+      "min": 36,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "mobile_font_size",
+      "label": "Mobile font size",
+      "min": 12,
+      "max": 36,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_gap",
+      "label": "Mobile spacing",
+      "min": 8,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Scroll duration",
+      "info": "Lower = faster. Higher = slower.",
+      "min": 8,
+      "max": 80,
+      "step": 1,
+      "unit": "s",
+      "default": 28
+    }
+  ],
+  "blocks": [
+    {
+      "type": "standard",
+      "name": "Standard",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Cruelty free"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 20,
+  "presets": [
+    {
+      "name": "SKILK Standards Ticker",
+      "blocks": [
+        {
+          "type": "standard",
+          "settings": {
+            "text": "Cruelty free"
+          }
+        },
+        {
+          "type": "standard",
+          "settings": {
+            "text": "Vegan"
+          }
+        },
+        {
+          "type": "standard",
+          "settings": {
+            "text": "Non-toxic"
+          }
+        },
+        {
+          "type": "standard",
+          "settings": {
+            "text": "Safe on sensitive skin"
+          }
+        },
+        {
+          "type": "standard",
+          "settings": {
+            "text": "Safe on acne-prone skin"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,179 @@
+<span class="skilk-proof" {{ block.shopify_attributes }}>
+  {% render 'skilk-icon', name: block.settings.icon %}{{ block.settings.label }}
+</span>
+
+{% schema %}
+{
+  "name": "Skilk Proof",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "Made in Korea"
+    },
+    {
+      "type": "select",
+      "id": "icon",
+      "label": "Icon",
+      "default": "pin",
+      "options": [
+        {
+          "value": "pin",
+          "label": "Location pin"
+        },
+        {
+          "value": "drop",
+          "label": "Drop"
+        },
+        {
+          "value": "plane",
+          "label": "Plane"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "no",
+          "label": "Circle / slash"
+        },
+        {
+          "value": "no-drop",
+          "label": "Bottle / slash"
+        },
+        {
+          "value": "trophy",
+          "label": "Trophy"
+        },
+        {
+          "value": "clock",
+          "label": "Clock"
+        },
+        {
+          "value": "bulb",
+          "label": "Lightbulb"
+        },
+        {
+          "value": "compass",
+          "label": "Compass"
+        },
+        {
+          "value": "sparkle",
+          "label": "Sparkle"
+        },
+        {
+          "value": "bell",
+          "label": "Bell"
+        },
+        {
+          "value": "search",
+          "label": "Search"
+        },
+        {
+          "value": "bag",
+          "label": "Bag"
+        },
+        {
+          "value": "user",
+          "label": "User"
+        },
+        {
+          "value": "check",
+          "label": "Check"
+        },
+        {
+          "value": "close",
+          "label": "Close"
+        },
+        {
+          "value": "menu",
+          "label": "Menu"
+        },
+        {
+          "value": "plus",
+          "label": "Plus"
+        },
+        {
+          "value": "minus",
+          "label": "Minus"
+        },
+        {
+          "value": "arrow-left",
+          "label": "Arrow left"
+        },
+        {
+          "value": "arrow-right",
+          "label": "Arrow right"
+        },
+        {
+          "value": "chevron-down",
+          "label": "Chevron down"
+        },
+        {
+          "value": "shield",
+          "label": "Shield"
+        },
+        {
+          "value": "sun",
+          "label": "Sun"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
+        },
+        {
+          "value": "parcel",
+          "label": "Parcel"
+        },
+        {
+          "value": "return",
+          "label": "Return arrow"
+        },
+        {
+          "value": "recycle",
+          "label": "Recycle"
+        },
+        {
+          "value": "wipe",
+          "label": "Wipe"
+        },
+        {
+          "value": "flask",
+          "label": "Flask"
+        },
+        {
+          "value": "molecule",
+          "label": "Molecule"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "info",
+          "label": "Info"
+        },
+        {
+          "value": "globe",
+          "label": "Globe"
+        },
+        {
+          "value": "lock",
+          "label": "Lock"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Skilk Proof"
+    }
+  ]
+}
+{% endschema %}

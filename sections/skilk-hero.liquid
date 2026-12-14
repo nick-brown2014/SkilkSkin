@@ -1,0 +1,648 @@
+{% render 'skilk-style-settings', section: section, component: 'home-hero' %}
+<script src="{{ 'skilk-hero-media.js' | asset_url }}" defer="defer"></script>
+{%- liquid
+  assign d = section.settings.desktop_image | default: section.settings.mobile_image | default: images['poolkoreanupdate.png']
+  assign m = section.settings.mobile_image | default: d
+  assign narrow_width = section.settings.narrow_image_width | default: 760
+  assign mobile_heading = section.settings.heading | replace: '<br>', ' ' | replace: '<br/>', ' ' | replace: '<br />', ' '
+  assign mobile_subheading = section.settings.subheading
+  assign mobile_primary_label = section.settings.cta1_label
+  assign mobile_secondary_label = section.settings.cta2_label
+  if section.settings.custom_mobile_text
+    assign mobile_heading = section.settings.mobile_heading | default: mobile_heading
+    assign mobile_subheading = section.settings.mobile_subheading | default: mobile_subheading
+    assign mobile_primary_label = section.settings.mobile_cta1_label | default: mobile_primary_label
+    assign mobile_secondary_label = section.settings.mobile_cta2_label | default: mobile_secondary_label
+  endif
+-%}
+<section class="skilk-hero" id="hero" data-desktop-layout="{{ section.settings.layout | default: 'overlay' }}" data-mobile-layout="{{ section.settings.mobile_layout | default: 'image-first' }}" aria-labelledby="SkilkHeroHeading-{{ section.id }}">
+  <div class="skilk-hero__stage">
+    <skilk-hero-media class="skilk-hero__media" data-switch-width="{{ narrow_width }}" data-desktop-alt="{{ d.alt | escape }}" data-mobile-alt="{{ m.alt | escape }}">
+    {%- if d != blank -%}
+      <picture class="skilk-hero__picture">
+        <source media="(max-width: {{ narrow_width }}px)" sizes="100vw" srcset="{{ m | image_url: width: 600 }} 600w, {{ m | image_url: width: 900 }} 900w, {{ m | image_url: width: 1200 }} 1200w, {{ m | image_url: width: 1600 }} 1600w">
+        <img src="{{ d | image_url: width: 1600 }}"
+          srcset="{{ d | image_url: width: 800 }} 800w, {{ d | image_url: width: 1200 }} 1200w, {{ d | image_url: width: 1600 }} 1600w, {{ d | image_url: width: 2000 }} 2000w, {{ d | image_url: width: 2400 }} 2400w"
+          sizes="100vw" width="{{ d.width }}" height="{{ d.height }}"
+          class="skilk-hero__img" alt="{{ d.alt | escape }}" loading="eager" fetchpriority="high">
+      </picture>
+    {%- endif -%}
+    </skilk-hero-media>
+
+    <div class="skilk-hero__scrim" aria-hidden="true"></div>
+
+    <div class="skilk-hero__intro">
+      <div class="skilk-hero__in">
+        <h1 class="skilk-hero__title" id="SkilkHeroHeading-{{ section.id }}">
+          <span class="skilk-hero__desktop-copy">{{ section.settings.heading | replace: '</p><p>', '<br>' | remove: '<p>' | remove: '</p>' }}</span>
+          <span class="skilk-hero__mobile-copy">{{ mobile_heading | replace: '</p><p>', '<br>' | remove: '<p>' | remove: '</p>' }}</span>
+        </h1>
+        {%- if section.settings.subheading != blank -%}
+          <p class="skilk-hero__lead skilk-hero__desktop-copy">{{ section.settings.subheading | escape }}</p>
+        {%- endif -%}
+        {%- if mobile_subheading != blank and section.settings.mobile_show_subheading -%}
+          <p class="skilk-hero__lead skilk-hero__mobile-copy">{{ mobile_subheading | escape }}</p>
+        {%- endif -%}
+        <div class="skilk-hero__cta">
+          {%- if section.settings.cta1_label != blank or mobile_primary_label != blank -%}
+            <a class="skilk-btn skilk-btn--{{ section.settings.cta1_variant | default: 'cobalt' }} skilk-hero__primary"
+               href="{{ section.settings.cta1_link | default: '#choose' }}">
+              <span class="skilk-hero__desktop-copy">{{ section.settings.cta1_label | escape }}</span>
+              <span class="skilk-hero__mobile-copy">{{ mobile_primary_label | escape }}</span>
+            </a>
+          {%- endif -%}
+          {%- if section.settings.cta2_label != blank or mobile_secondary_label != blank -%}
+            <a class="skilk-btn skilk-btn--ghost skilk-hero__secondary" href="{{ section.settings.cta2_link | default: '#system' }}">
+              <span class="skilk-btn__u">
+                <span class="skilk-hero__desktop-copy">{{ section.settings.cta2_label | escape }}</span>
+                <span class="skilk-hero__mobile-copy">{{ mobile_secondary_label | escape }}</span>
+              </span><span aria-hidden="true">→</span>
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+
+    <div class="skilk-hero__proof">
+      {%- if section.settings.show_starting_price -%}
+        {%- assign starter = settings.sk_duo_product | default: all_products['the-complete-duo-7-pack'] -%}
+        {%- assign starting_price = starter.price | money -%}
+        <span class="skilk-hero__price">{{ 'skilk.packs.from' | t: price: starting_price }}</span><span class="skilk-hero__div"></span>
+      {%- elsif section.settings.proof_text != blank -%}
+        <span class="skilk-hero__price">{{ section.settings.proof_text }}</span>
+        <span class="skilk-hero__div"></span>
+      {%- endif -%}
+      {% content_for 'blocks' %}
+    </div>
+  </div>
+</section>
+
+
+<style>
+  @media screen and (min-width: {{ narrow_width | plus: 1 }}px) {
+
+    #shopify-section-{{ section.id }} .skilk-hero[data-desktop-layout="overlay"] .skilk-hero__stage {
+      background: #0938B5;
+      overflow: hidden;
+    }
+
+    #shopify-section-{{ section.id }} .skilk-hero[data-desktop-layout="overlay"] .skilk-hero__media {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 78%;
+      height: 100%;
+    }
+
+    #shopify-section-{{ section.id }} .skilk-hero__picture,
+    #shopify-section-{{ section.id }} .skilk-hero__img {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #shopify-section-{{ section.id }} .skilk-hero__img {
+      object-fit: cover;
+      object-position: right center;
+    }
+
+    #shopify-section-{{ section.id }} .skilk-hero[data-desktop-layout="overlay"] .skilk-hero__scrim {
+      background: linear-gradient(
+        to right,
+        #0938B5 0%,
+        #0938B5 22%,
+        rgba(9, 56, 181, 0.85) 30%,
+        rgba(9, 56, 181, 0.45) 42%,
+        rgba(9, 56, 181, 0) 60%
+      );
+      opacity: 1;
+    }
+
+  }
+</style>
+{% schema %}
+{
+  "name": "Skilk Hero",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Images and screen width"
+    },
+    {
+      "type": "image_picker",
+      "id": "desktop_image",
+      "label": "Desktop image",
+      "info": "Use a landscape photograph for desktops and wider screens."
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile image",
+      "info": "Use a portrait photograph for phones. Leave blank to use the wide screen image."
+    },
+    {
+      "type": "range",
+      "id": "narrow_image_width",
+      "label": "Use mobile layout at widths up to",
+      "min": 480,
+      "max": 1100,
+      "step": 10,
+      "unit": "px",
+      "default": 760,
+      "info": "Both the layout and photograph switch at this width. 760 px suits phones; increase to include tablets."
+    },
+    {
+      "type": "select",
+      "id": "desktop_image_position",
+      "label": "Desktop image crop focus",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Image focal point"
+        },
+        {
+          "value": "left top",
+          "label": "Top left"
+        },
+        {
+          "value": "center top",
+          "label": "Top center"
+        },
+        {
+          "value": "right top",
+          "label": "Top right"
+        },
+        {
+          "value": "left center",
+          "label": "Center left"
+        },
+        {
+          "value": "center center",
+          "label": "Center"
+        },
+        {
+          "value": "right center",
+          "label": "Center right"
+        },
+        {
+          "value": "left bottom",
+          "label": "Bottom left"
+        },
+        {
+          "value": "center bottom",
+          "label": "Bottom center"
+        },
+        {
+          "value": "right bottom",
+          "label": "Bottom right"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "mobile_image_position",
+      "label": "Mobile image crop focus",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Image focal point"
+        },
+        {
+          "value": "left top",
+          "label": "Top left"
+        },
+        {
+          "value": "center top",
+          "label": "Top center"
+        },
+        {
+          "value": "right top",
+          "label": "Top right"
+        },
+        {
+          "value": "left center",
+          "label": "Center left"
+        },
+        {
+          "value": "center center",
+          "label": "Center"
+        },
+        {
+          "value": "right center",
+          "label": "Center right"
+        },
+        {
+          "value": "left bottom",
+          "label": "Bottom left"
+        },
+        {
+          "value": "center bottom",
+          "label": "Bottom center"
+        },
+        {
+          "value": "right bottom",
+          "label": "Bottom right"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Desktop layout and text"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Desktop layout",
+      "default": "overlay",
+      "options": [
+        {
+          "value": "overlay",
+          "label": "Text over image"
+        },
+        {
+          "value": "split",
+          "label": "Image on right"
+        },
+        {
+          "value": "split-left",
+          "label": "Image on left"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "desktop_content_position",
+      "label": "Desktop text position",
+      "default": "top-left",
+      "options": [
+        {
+          "value": "top-left",
+          "label": "Top left"
+        },
+        {
+          "value": "top-center",
+          "label": "Top center"
+        },
+        {
+          "value": "top-right",
+          "label": "Top right"
+        },
+        {
+          "value": "center-left",
+          "label": "Middle left"
+        },
+        {
+          "value": "center-center",
+          "label": "Middle center"
+        },
+        {
+          "value": "center-right",
+          "label": "Middle right"
+        },
+        {
+          "value": "bottom-left",
+          "label": "Bottom left"
+        },
+        {
+          "value": "bottom-center",
+          "label": "Bottom center"
+        },
+        {
+          "value": "bottom-right",
+          "label": "Bottom right"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "desktop_height",
+      "label": "Desktop minimum height",
+      "min": 480,
+      "max": 900,
+      "step": 20,
+      "unit": "px",
+      "default": 720,
+      "info": "The hero grows automatically when the text needs more space."
+    },
+    {
+      "type": "range",
+      "id": "desktop_heading_size",
+      "label": "Desktop heading size",
+      "min": 36,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "desktop_content_width",
+      "label": "Desktop text width",
+      "min": 280,
+      "max": 640,
+      "step": 20,
+      "unit": "px",
+      "default": 420
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Desktop image darkening",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 90,
+      "visible_if": "{{ section.settings.layout == 'overlay' }}"
+    },
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Desktop heading",
+      "default": "<p>Meet The Complete Duo</p>"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Desktop supporting text",
+      "default": "Your complete skincare routine in 2 easy steps."
+    },
+    {
+      "type": "header",
+      "content": "Mobile layout and text"
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "Mobile layout",
+      "default": "image-first",
+      "options": [
+        {
+          "value": "image-first",
+          "label": "Image above text"
+        },
+        {
+          "value": "text-first",
+          "label": "Text above image"
+        },
+        {
+          "value": "overlay",
+          "label": "Text over image"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "mobile_content_position",
+      "label": "Mobile text position",
+      "default": "bottom-left",
+      "options": [
+        {
+          "value": "top-left",
+          "label": "Top left"
+        },
+        {
+          "value": "top-center",
+          "label": "Top center"
+        },
+        {
+          "value": "top-right",
+          "label": "Top right"
+        },
+        {
+          "value": "center-left",
+          "label": "Middle left"
+        },
+        {
+          "value": "center-center",
+          "label": "Middle center"
+        },
+        {
+          "value": "center-right",
+          "label": "Middle right"
+        },
+        {
+          "value": "bottom-left",
+          "label": "Bottom left"
+        },
+        {
+          "value": "bottom-center",
+          "label": "Bottom center"
+        },
+        {
+          "value": "bottom-right",
+          "label": "Bottom right"
+        }
+      ],
+      "info": "Left, center and right align the text. Top, middle and bottom also position text over the photograph."
+    },
+    {
+      "type": "range",
+      "id": "mobile_height",
+      "label": "Mobile minimum height",
+      "min": 400,
+      "max": 900,
+      "step": 20,
+      "unit": "px",
+      "default": 640,
+      "info": "The hero grows when the text needs more space.",
+      "visible_if": "{{ section.settings.mobile_layout == 'overlay' }}"
+    },
+    {
+      "type": "range",
+      "id": "mobile_image_height",
+      "label": "Mobile photograph height",
+      "min": 180,
+      "max": 520,
+      "step": 20,
+      "unit": "px",
+      "default": 280,
+      "visible_if": "{{ section.settings.mobile_layout != 'overlay' }}"
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "label": "Mobile heading size",
+      "min": 28,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_overlay_opacity",
+      "label": "Mobile image darkening",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 90,
+      "visible_if": "{{ section.settings.mobile_layout == 'overlay' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "custom_mobile_text",
+      "label": "Use separate mobile text",
+      "default": false,
+      "info": "Otherwise mobile uses the desktop wording, with line breaks adapted to the narrower space."
+    },
+    {
+      "type": "richtext",
+      "id": "mobile_heading",
+      "label": "Mobile heading",
+      "info": "Leave blank to use the desktop wording.",
+      "visible_if": "{{ section.settings.custom_mobile_text }}"
+    },
+    {
+      "type": "textarea",
+      "id": "mobile_subheading",
+      "label": "Mobile supporting text",
+      "info": "Leave blank to use the desktop wording.",
+      "visible_if": "{{ section.settings.custom_mobile_text }}"
+    },
+    {
+      "type": "text",
+      "id": "mobile_cta1_label",
+      "label": "Mobile primary button text",
+      "info": "Leave blank to use the shared button text.",
+      "visible_if": "{{ section.settings.custom_mobile_text }}"
+    },
+    {
+      "type": "text",
+      "id": "mobile_cta2_label",
+      "label": "Mobile secondary button text",
+      "info": "Leave blank to use the shared button text.",
+      "visible_if": "{{ section.settings.custom_mobile_text }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_show_subheading",
+      "label": "Show supporting text on mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Buttons — links shared across layouts"
+    },
+    {
+      "type": "text",
+      "id": "cta1_label",
+      "label": "Desktop primary button text",
+      "default": "Shop the complete duo"
+    },
+    {
+      "type": "url",
+      "id": "cta1_link",
+      "label": "Primary button link"
+    },
+    {
+      "type": "select",
+      "id": "cta1_variant",
+      "label": "Primary button style",
+      "default": "cobalt",
+      "options": [
+        {
+          "value": "cobalt",
+          "label": "Cobalt"
+        },
+        {
+          "value": "ink",
+          "label": "Ink"
+        },
+        {
+          "value": "light",
+          "label": "Light"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "cta2_label",
+      "label": "Desktop secondary button text",
+      "default": "See how it works"
+    },
+    {
+      "type": "url",
+      "id": "cta2_link",
+      "label": "Secondary button link"
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_show_secondary",
+      "label": "Show secondary button on mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Price and icon strip"
+    },
+    {
+      "type": "text",
+      "id": "proof_text",
+      "label": "Supporting text",
+      "default": "Two steps. No sink."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_starting_price",
+      "label": "Show current starting product price",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "desktop_show_proof",
+      "label": "Show strip on desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_show_proof",
+      "label": "Show strip on mobile",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "skilk-proof"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Skilk Hero",
+      "blocks": [
+        {
+          "type": "skilk-proof",
+          "settings": {
+            "label": "Made in Korea",
+            "icon": "pin"
+          }
+        },
+        {
+          "type": "skilk-proof",
+          "settings": {
+            "label": "Fragrance-free",
+            "icon": "drop"
+          }
+        },
+        {
+          "type": "skilk-proof",
+          "settings": {
+            "label": "Travel-ready",
+            "icon": "plane"
+          }
+        },
+        {
+          "type": "skilk-proof",
+          "settings": {
+            "label": "Cruelty-free",
+            "icon": "heart"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

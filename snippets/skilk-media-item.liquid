@@ -1,0 +1,35 @@
+{% doc %}
+Renders one merchant-configured customer photo or video.
+@param {object} block - Media block with its original settings.
+@param {boolean} [duplicate] - Whether this item belongs to the decorative duplicate group.
+{% enddoc %}
+{%- liquid
+  assign media_present = false
+  if block.type == 'image' and block.settings.image != blank
+    assign media_present = true
+  elsif block.type == 'video' and block.settings.video != blank
+    assign media_present = true
+  endif
+-%}
+{%- if media_present -%}
+  <div class="skilk-media-ticker__item skilk-media-item-{{ block.id }}"{% unless duplicate %} {{ block.shopify_attributes }}{% endunless %}>
+    {%- if block.settings.link != blank -%}
+      <a class="skilk-media-ticker__link" href="{{ block.settings.link }}" aria-label="{{ block.settings.heading | default: block.settings.alt_text | default: shop.name | escape }}">
+    {%- endif -%}
+    {%- if block.type == 'image' -%}
+      {{ block.settings.image | image_url: width: 800 | image_tag: widths: '320,480,640,800', sizes: '(max-width: 760px) 300px, 380px', class: 'skilk-media-ticker__media', loading: 'lazy', alt: block.settings.alt_text }}
+    {%- else -%}
+      {{ block.settings.video | video_tag: image_size: '640x', loop: true, muted: true, playsinline: true, controls: true, preload: 'none', class: 'skilk-media-ticker__media' }}
+    {%- endif -%}
+    {%- if block.settings.show_text_gradient -%}
+      <div class="skilk-media-ticker__gradient" aria-hidden="true"></div>
+    {%- endif -%}
+    {%- if block.settings.heading != blank or block.settings.text != blank -%}
+      <div class="skilk-media-ticker__copy skilk-media-ticker__copy--{{ block.settings.text_position }} skilk-media-ticker__copy-align--{{ block.settings.text_alignment }}">
+        {%- if block.settings.heading != blank -%}<h3>{{ block.settings.heading | escape }}</h3>{%- endif -%}
+        {%- if block.settings.text != blank -%}<p>{{ block.settings.text | escape | newline_to_br }}</p>{%- endif -%}
+      </div>
+    {%- endif -%}
+    {%- if block.settings.link != blank -%}</a>{%- endif -%}
+  </div>
+{%- endif -%}

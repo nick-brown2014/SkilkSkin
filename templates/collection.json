@@ -1,0 +1,122 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "skilk_collection_page_BH4PyD": {
+      "type": "skilk-collection-page",
+      "name": "SKILK Collection",
+      "settings": {
+        "eyebrow": "OUR COLLECTION",
+        "fallback_title": "Products",
+        "subtitle": "High-performance skincare.\nMade in Korea. Formulated for real results.",
+        "title_size": 76,
+        "subtitle_size": 17,
+        "eyebrow_size": 13,
+        "eyebrow_spacing": 24,
+        "subtitle_spacing": 26,
+        "header_bottom_spacing": 50,
+        "show_image_box": false,
+        "image_box_background": "#f7f7f7",
+        "image_box_radius": 0,
+        "desktop_image_box_height": 500,
+        "desktop_image_width": 88,
+        "desktop_image_height": 96,
+        "product_1_scale": 86,
+        "product_2_scale": 86,
+        "mobile_image_box_height": 380,
+        "mobile_image_width": 90,
+        "mobile_image_height": 90,
+        "mobile_product_1_scale": 84,
+        "mobile_product_2_scale": 84,
+        "tablet_image_box_height": 420,
+        "label_size": 11,
+        "product_title_size": 27,
+        "description_size": 14,
+        "price_size": 18,
+        "product_text_spacing": 24,
+        "mobile_title_size": 48,
+        "mobile_subtitle_size": 14,
+        "mobile_eyebrow_size": 10,
+        "mobile_product_title_size": 25,
+        "mobile_label_size": 10,
+        "mobile_description_size": 13,
+        "mobile_price_size": 17,
+        "section_background": "#ffffff",
+        "content_width": 1320,
+        "product_gap": 42,
+        "mobile_product_gap": 48,
+        "toolbar_height": 90,
+        "padding_top": 55,
+        "padding_bottom": 55,
+        "mobile_padding_top": 35,
+        "mobile_padding_bottom": 35,
+        "mobile_header_bottom_spacing": 30
+      }
+    },
+    "banner": {
+      "type": "main-collection-banner",
+      "disabled": true,
+      "settings": {
+        "show_collection_description": true,
+        "show_collection_image": false,
+        "color_scheme": "scheme-1"
+      }
+    },
+    "product-grid": {
+      "type": "main-collection-product-grid",
+      "disabled": true,
+      "settings": {
+        "products_per_page": 16,
+        "columns_desktop": 4,
+        "color_scheme": "scheme-1",
+        "image_ratio": "square",
+        "image_shape": "default",
+        "show_secondary_image": false,
+        "show_vendor": false,
+        "show_rating": false,
+        "quick_add": "none",
+        "enable_filtering": true,
+        "filter_type": "horizontal",
+        "enable_sorting": true,
+        "columns_mobile": "2",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "17854438243c713e4a": {
+      "type": "apps",
+      "blocks": {
+        "judge_me_reviews_all_reviews_page_PT7NUf": {
+          "type": "shopify://apps/judge-me-reviews/blocks/all_reviews_page/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+          "settings": {
+            "max_width": 1200,
+            "review_source": "all",
+            "show_all_reviews_in_same_tab": false,
+            "show_first": "product",
+            "empty_state": "empty_widget"
+          }
+        }
+      },
+      "block_order": [
+        "judge_me_reviews_all_reviews_page_PT7NUf"
+      ],
+      "custom_css": [],
+      "settings": {
+        "include_margins": true
+      }
+    }
+  },
+  "order": [
+    "skilk_collection_page_BH4PyD",
+    "banner",
+    "product-grid",
+    "17854438243c713e4a"
+  ]
+}

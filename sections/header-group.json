@@ -1,0 +1,71 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "name": "t:sections.header.name",
+  "type": "header",
+  "sections": {
+    "header": {
+      "type": "header",
+      "settings": {
+        "brand_style": "wordmark",
+        "wordmark": "SKILK",
+        "logo_position": "middle-left",
+        "menu": "main-menu",
+        "menu_type_desktop": "dropdown",
+        "sticky_header_type": "always",
+        "show_line_separator": false,
+        "color_scheme": "scheme-header-white-badge",
+        "menu_color_scheme": "scheme-1a4d6891-e008-463d-ba6a-a2b93f020286",
+        "enable_country_selector": true,
+        "enable_language_selector": true,
+        "enable_customer_avatar": true,
+        "mobile_logo_position": "center",
+        "margin_bottom": 0,
+        "padding_top": 4,
+        "padding_bottom": 4
+      }
+    },
+    "announcement_bar_NpePCP": {
+      "type": "announcement-bar",
+      "blocks": {
+        "announcement_4nAgHb": {
+          "type": "announcement",
+          "settings": {
+            "text": "BLACK FRIDAY | 35% OFF · SALE PRICES SHOWN · AUTO-APPLIED AT CHECKOUT",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "announcement_4nAgHb"
+      ],
+      "name": "t:sections.announcement-bar.presets.name",
+      "settings": {
+        "banner_font": "sans",
+        "banner_font_weight": "500",
+        "banner_desktop_size": 14,
+        "banner_mobile_size": 12,
+        "banner_desktop_padding": 10,
+        "banner_mobile_padding": 10,
+        "color_scheme": "",
+        "show_line_separator": true,
+        "show_social": false,
+        "auto_rotate": false,
+        "change_slides_speed": 5,
+        "enable_country_selector": false,
+        "enable_language_selector": false
+      }
+    }
+  },
+  "order": [
+    "header",
+    "announcement_bar_NpePCP"
+  ]
+}

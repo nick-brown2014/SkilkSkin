@@ -1,0 +1,166 @@
+{% render 'skilk-style-settings', section: section, component: 'home-editorial' %}
+<section class="skilk-cases" id="anywhere" aria-label="{{ section.settings.heading | replace: '<br>', ' ' | strip_html | escape }}">
+  <div class="skilk-cases__wrap">
+    <div class="skilk-cases__head">
+      <div class="skilk-cases__intro">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="skilk-eyebrow">{{ section.settings.eyebrow }}</span>
+        {%- endif -%}
+        <h2 class="skilk-cases__title">{{ section.settings.heading | remove: '<p>' | remove: '</p>' }}</h2>
+        {%- if section.settings.subheading != blank -%}<p class="skilk-cases__lead">{{ section.settings.subheading }}</p>{%- endif -%}
+      </div>
+      <div class="skilk-cases__nav">
+        <button type="button" data-rail="-1" aria-label="{{ 'general.slider.previous_slide' | t }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button type="button" data-rail="1" aria-label="{{ 'general.slider.next_slide' | t }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="skilk-cases__rail">{% content_for 'blocks' %}</div>
+</section>
+
+
+
+
+
+{% schema %}
+{
+  "name": "Skilk Use-cases",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Made for real life"
+    },
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "<p>When your routine doesn't fit the moment.</p>"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Supporting text",
+      "default": "Two essential steps. One portable packet."
+    },
+    {
+      "type": "header",
+      "content": "Layout and spacing"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Heading size",
+      "min": 24,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 42
+    },
+    {
+      "type": "range",
+      "id": "mobile_title_size",
+      "label": "Mobile heading size",
+      "min": 24,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile top spacing",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom spacing",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    }
+  ],
+  "blocks": [
+    {
+      "type": "skilk-case"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Skilk Use-cases",
+      "blocks": [
+        {
+          "type": "skilk-case",
+          "settings": {
+            "label": "After workouts"
+          }
+        },
+        {
+          "type": "skilk-case",
+          "settings": {
+            "label": "After travel"
+          }
+        },
+        {
+          "type": "skilk-case",
+          "settings": {
+            "label": "After late nights"
+          }
+        },
+        {
+          "type": "skilk-case",
+          "settings": {
+            "label": "After pool days"
+          }
+        },
+        {
+          "type": "skilk-case",
+          "settings": {
+            "label": "Before bed"
+          }
+        },
+        {
+          "type": "skilk-case",
+          "settings": {
+            "label": "In your carry-on"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

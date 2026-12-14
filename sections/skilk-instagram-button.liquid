@@ -1,0 +1,302 @@
+{% render 'skilk-style-settings', section: section, component: 'pages-skilk-instagram-button' %}
+
+
+<div class="skilk-instagram-wrap">
+
+  <div class="skilk-instagram-buttons">
+
+
+    <!-- =====================================
+         FIRST INSTAGRAM BUTTON
+         ===================================== -->
+
+    <a
+      class="skilk-instagram-btn"
+      {% if section.settings.first_link != blank %}
+        href="{{ section.settings.first_link }}"
+        target="_blank"
+        rel="noopener"
+      {% endif %}
+    >
+
+      <svg
+        class="skilk-instagram-icon"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <rect
+          x="3"
+          y="3"
+          width="18"
+          height="18"
+          rx="5"
+        ></rect>
+
+        <circle
+          cx="12"
+          cy="12"
+          r="4"
+        ></circle>
+
+        <circle
+          cx="17.5"
+          cy="6.5"
+          r="1"
+        ></circle>
+      </svg>
+
+      <span>
+        {{ section.settings.first_text }}
+      </span>
+
+    </a>
+
+
+    <!-- =====================================
+         SECOND INSTAGRAM BUTTON
+         ===================================== -->
+
+    <a
+      class="skilk-instagram-btn"
+      {% if section.settings.second_link != blank %}
+        href="{{ section.settings.second_link }}"
+        target="_blank"
+        rel="noopener"
+      {% endif %}
+    >
+
+      <svg
+        class="skilk-instagram-icon"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <rect
+          x="3"
+          y="3"
+          width="18"
+          height="18"
+          rx="5"
+        ></rect>
+
+        <circle
+          cx="12"
+          cy="12"
+          r="4"
+        ></circle>
+
+        <circle
+          cx="17.5"
+          cy="6.5"
+          r="1"
+        ></circle>
+      </svg>
+
+      <span>
+        {{ section.settings.second_text }}
+      </span>
+
+    </a>
+
+  </div>
+
+</div>
+
+
+{% schema %}
+{
+  "name": "SKILK Instagram Buttons",
+  "tag": "section",
+  "class": "skilk-instagram-section",
+
+  "settings": [
+
+    {
+      "type": "header",
+      "content": "Instagram Accounts"
+    },
+
+    {
+      "type": "text",
+      "id": "first_text",
+      "label": "First button text",
+      "default": "@FIRSTUSERNAME"
+    },
+
+    {
+      "type": "url",
+      "id": "first_link",
+      "label": "First Instagram link"
+    },
+
+    {
+      "type": "text",
+      "id": "second_text",
+      "label": "Second button text",
+      "default": "@SECONDUSERNAME"
+    },
+
+    {
+      "type": "url",
+      "id": "second_link",
+      "label": "Second Instagram link"
+    },
+
+
+    {
+      "type": "header",
+      "content": "Desktop Button Size"
+    },
+
+    {
+      "type": "range",
+      "id": "button_width",
+      "label": "Button width",
+      "min": 200,
+      "max": 650,
+      "step": 10,
+      "unit": "px",
+      "default": 420
+    },
+
+    {
+      "type": "range",
+      "id": "button_height",
+      "label": "Button height",
+      "min": 50,
+      "max": 160,
+      "step": 5,
+      "unit": "px",
+      "default": 105
+    },
+
+    {
+      "type": "range",
+      "id": "button_gap",
+      "label": "Space between buttons",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+
+    {
+      "type": "range",
+      "id": "text_size",
+      "label": "Button text size",
+      "min": 10,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Instagram icon size",
+      "min": 15,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 34
+    },
+
+
+    {
+      "type": "header",
+      "content": "Mobile Button Size"
+    },
+
+    {
+      "type": "range",
+      "id": "mobile_button_width",
+      "label": "Mobile button width",
+      "min": 120,
+      "max": 350,
+      "step": 5,
+      "unit": "px",
+      "default": 170
+    },
+
+    {
+      "type": "range",
+      "id": "mobile_button_height",
+      "label": "Mobile button height",
+      "min": 45,
+      "max": 120,
+      "step": 5,
+      "unit": "px",
+      "default": 70
+    },
+
+    {
+      "type": "range",
+      "id": "mobile_gap",
+      "label": "Mobile space between buttons",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+
+    {
+      "type": "range",
+      "id": "mobile_text_size",
+      "label": "Mobile text size",
+      "min": 8,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+
+    {
+      "type": "range",
+      "id": "mobile_icon_size",
+      "label": "Mobile Instagram icon size",
+      "min": 12,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 23
+    },
+
+
+    {
+      "type": "header",
+      "content": "Button Style"
+    },
+
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "Corner roundness",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+
+    {
+      "type": "range",
+      "id": "glow_strength",
+      "label": "Glow strength",
+      "min": 4,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    }
+
+  ],
+
+  "presets": [
+    {
+      "name": "SKILK Instagram Buttons"
+    }
+  ]
+}
+{% endschema %}

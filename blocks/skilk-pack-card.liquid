@@ -1,0 +1,102 @@
+{%- liquid
+  assign pack = block.settings.product
+  assign pack_name = block.settings.name | default: pack.title
+  assign pack_image = block.settings.image | default: pack.featured_image
+  assign studio_asset = blank
+  if block.settings.image == blank
+    case block.settings.image_source
+      when 'studio_7'
+        assign studio_asset = 'skilk-studio-7-pack-slab.webp'
+      when 'studio_30'
+        assign studio_asset = 'skilk-studio-30-pack-slab.webp'
+      when 'studio_bundle'
+        assign studio_asset = 'skilk-studio-home-away-slab.webp'
+    endcase
+  endif
+  assign pack_variant = pack.selected_or_first_available_variant
+  assign display_price = pack_variant.price
+  if pack.requires_selling_plan and pack_variant.selling_plan_allocations.size > 0
+    assign display_price = pack_variant.selling_plan_allocations.first.price
+  endif
+  comment
+    Black Friday display (Nov 24 - Nov 30 ET): one-time price shown 35% off with regular price struck through.
+    Display only - the real discount is the automatic discount at checkout. Turns itself off after Cyber Monday.
+  endcomment
+  assign bf_now = 'now' | date: '%s' | plus: 0
+  assign bf_active = false
+  assign bf_regular = display_price
+  if bf_now >= 1795496400 and bf_now <= 1796101199 and pack.requires_selling_plan != true
+    assign bf_active = true
+    assign display_price = display_price | times: 65 | divided_by: 100
+  endif
+-%}
+{%- if pack != blank -%}
+  <article class="skilk-pk{% if block.settings.featured %} skilk-pk--best{% endif %}" {{ block.shopify_attributes }}>
+    {%- if block.settings.featured and block.settings.tag != blank -%}
+      <span class="skilk-chip skilk-pk__tag">{{ block.settings.tag | escape }}</span>
+    {%- endif -%}
+    {%- if studio_asset != blank -%}
+      <img src="{{ studio_asset | asset_url }}" width="800" height="800" alt="{{ pack.title | escape }}" class="skilk-pk__image skilk-pk__image--studio" loading="lazy">
+    {%- elsif pack_image -%}
+      {{ pack_image | image_url: width: 640 | image_tag: widths: '240,400,640', sizes: '(max-width: 760px) 80vw, 320px', class: 'skilk-pk__image', loading: 'lazy' }}
+    {%- endif -%}
+    <h3 class="skilk-pk__name">{{ pack_name | escape }}</h3>
+    <p class="skilk-pk__for">{{ block.settings.for_label | escape }}</p>
+    {%- if bf_active -%}
+      <div class="skilk-pk__price" style="display:flex;flex-wrap:wrap;align-items:baseline;gap:0.3em;">
+        <span class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>
+        <s data-pack-was style="font-size:0.55em;color:#7a7a7a;text-decoration:line-through;text-decoration-color:#C8102E;text-decoration-thickness:2px;">{{ bf_regular | money }}</s>
+        <span class="visually-hidden">{{ 'products.product.price.sale_price' | t }}</span>
+        <span data-pack-price aria-live="polite" style="color:#0A268E;">{{ display_price | money }}</span>
+        <p data-pack-note class="bf-price-note" style="flex-basis:100%;margin:0.4rem 0 0;font-size:1.3rem;color:#7a7a7a;letter-spacing:0.02em;">Black Friday price · 35% applied at checkout · Excludes subscriptions</p>
+      </div>
+    {%- else -%}
+      <div class="skilk-pk__price" data-pack-price aria-live="polite">{{ display_price | money }}</div>
+    {%- endif -%}
+    <p class="skilk-pk__unit" data-pack-unit>
+      {%- if block.settings.routines > 0 -%}
+        {%- assign unit_price = display_price | times: 1.0 | divided_by: block.settings.routines | round | money -%}
+        {{ 'skilk.packs.per_routine' | t: price: unit_price }}
+      {%- endif -%}
+    </p>
+    {%- if block.settings.contents != blank -%}
+      <ul class="skilk-pk__list">
+        {%- assign lines = block.settings.contents | newline_to_br | split: '<br />' -%}
+        {%- for line in lines -%}
+          {%- assign line_text = line | strip -%}
+          {%- if line_text != blank -%}<li>{{ line_text | escape }}</li>{%- endif -%}
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+    {% render 'skilk-pack-purchase', product: pack, variant: pack_variant, block: block, pack_name: pack_name %}
+  </article>
+{%- elsif request.design_mode -%}
+  <p {{ block.shopify_attributes }}>{{ 'skilk.packs.choose_product' | t }}</p>
+{%- endif -%}
+
+
+
+{% schema %}
+{
+  "name": "Skilk Pack card",
+  "tag": null,
+  "settings": [
+    { "type": "product", "id": "product", "label": "Product", "info": "Prices, subscription options and cart details come from this product." },
+    { "type": "select", "id": "image_source", "label": "Default card image", "default": "product", "options": [
+      { "value": "product", "label": "Product image" },
+      { "value": "studio_7", "label": "7-Pack studio image" },
+      { "value": "studio_30", "label": "30-Pack studio image" },
+      { "value": "studio_bundle", "label": "Home & Away studio image" }
+    ] },
+    { "type": "image_picker", "id": "image", "label": "Custom card image", "info": "Optional. Overrides the default card image in this section only." },
+    { "type": "text", "id": "name", "label": "Display name" },
+    { "type": "text", "id": "for_label", "label": "Best for" },
+    { "type": "number", "id": "routines", "label": "Number of complete routines", "default": 7, "info": "Used with the current product price to calculate the price per routine." },
+    { "type": "textarea", "id": "contents", "label": "Contents (one line per point)" },
+    { "type": "checkbox", "id": "show_subscription", "label": "Show subscription options", "default": true },
+    { "type": "checkbox", "id": "featured", "label": "Featured", "default": false },
+    { "type": "text", "id": "tag", "label": "Featured label", "default": "The everyday essential" }
+  ],
+  "presets": [{ "name": "Skilk Pack card" }]
+}
+{% endschema %}

@@ -1,0 +1,77 @@
+{
+  "sections": {
+    "hero": {
+      "type": "skilk-hero",
+      "blocks": {
+        "p1": {
+          "type": "skilk-proof",
+          "settings": {
+            "label": "Made in Korea",
+            "icon": "pin"
+          },
+          "blocks": {}
+        },
+        "p2": {
+          "type": "skilk-proof",
+          "settings": {
+            "label": "SAFE FOR SENSITIVE SKIN",
+            "icon": "leaf"
+          },
+          "blocks": {}
+        },
+        "p3": {
+          "type": "skilk-proof",
+          "settings": {
+            "label": "Travel-ready",
+            "icon": "plane"
+          },
+          "blocks": {}
+        },
+        "p4": {
+          "type": "skilk-proof",
+          "settings": {
+            "label": "Cruelty-free",
+            "icon": "heart"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "settings": {
+        "layout": "split",
+        "desktop_image": "shopify://shop_images/expandedpickleball.jpg",
+        "mobile_image": "shopify://shop_images/IMG_2795.heic",
+        "narrow_image_width": 760,
+        "desktop_image_position": "auto",
+        "mobile_image_position": "auto",
+        "overlay_opacity": 80,
+        "heading": "<p>Your full<br/>skincare routine,<br/>now on the go.</p>",
+        "subheading": "A two-step Korean skincare system for after workout, long travel days, late nights, and every no-sink moment when you need a refresh.",
+        "cta1_label": "Shop the complete duo",
+        "cta1_link": "#choose",
+        "cta1_variant": "cobalt",
+        "cta2_label": "See how it works",
+        "cta2_link": "#system",
+        "proof_text": "Two steps. No sink.",
+        "show_starting_price": true,
+        "desktop_content_position": "center-center",
+        "mobile_layout": "overlay",
+        "mobile_height": 400,
+        "mobile_content_position": "bottom-left",
+        "custom_mobile_text": true,
+        "mobile_heading": "<p>Your full routine, designed to go wherever your day takes you.</p><p>Remove. Renew. Go.</p>",
+        "mobile_subheading": "A deliberately longer mobile supporting paragraph to check that the hero grows around all of its text, both buttons and the complete icon strip.\nEvery part should remain readable without touching another element.",
+        "mobile_cta1_label": "Choose your complete skincare routine for life on the go",
+        "mobile_cta2_label": "Discover the two essential steps"
+      }
+    }
+  },
+  "order": [
+    "hero"
+  ]
+}
