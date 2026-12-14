@@ -4,6 +4,7 @@
 
   Accepts:
   - media: {Object} Product Media object
+  - product_title: {String} Title used when no media alt text is available
   - media_count: {Number} Number of media objects
   - position: {String} Position of the media. Used for accessible label.
   - desktop_layout: {String} Layout of the media for desktop.
@@ -26,9 +27,11 @@
 {% endcomment %}
 
 {%- liquid
-  unless lazy_load == false
-    assign lazy = 'lazy'
-  endunless
+  assign image_alt = media.alt | default: media.preview_image.alt | default: product_title
+  assign lazy = 'lazy'
+  if lazy_load == false
+    assign lazy = 'eager'
+  endif
 
   assign desktop_columns = 1
   if desktop_layout == 'columns' and media_count > 1
@@ -83,6 +86,7 @@
         | image_url: width: 1946
         | image_tag:
           class: image_class,
+          alt: image_alt,
           loading: lazy,
           sizes: sizes,
           widths: '246, 493, 600, 713, 823, 990, 1100, 1206, 1346, 1426, 1646, 1946'
@@ -124,6 +128,7 @@
         media.preview_image
         | image_url: width: 1946
         | image_tag:
+          alt: image_alt,
           loading: lazy,
           sizes: sizes,
           widths: '246, 493, 600, 713, 823, 990, 1100, 1206, 1346, 1426, 1646, 1946'

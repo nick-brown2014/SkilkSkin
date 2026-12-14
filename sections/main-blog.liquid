@@ -3,11 +3,15 @@
 {{ 'section-main-blog.css' | asset_url | stylesheet_tag }}
 
 {% render 'skilk-style-settings', section: section, component: 'dawn-spacing' %}
+{%- assign blog_heading = blog.title -%}
+{%- if blog.handle == 'news' and blog.title == 'News' -%}
+  {%- assign blog_heading = 'SKILK Skin Journal' -%}
+{%- endif -%}
 
 {%- paginate blog.articles by 6 -%}
   <div class="main-blog page-width sk-section-spacing">
     <h1 class="title--primary{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
-      {{ blog.title | escape }}
+      {{ blog_heading | escape }}
     </h1>
 
     <div class="blog-articles {% if section.settings.layout == 'collage' %}blog-articles--collage{% endif %}">

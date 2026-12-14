@@ -40,12 +40,14 @@
           <div class="skilk-blog-card__image-wrap">
 
             {% if block.settings.image != blank %}
+              {%- assign image_alt = block.settings.image.alt | default: block.settings.title | strip_html | default: shop.name -%}
 
               {{
                 block.settings.image
                 | image_url: width: 1200
                 | image_tag:
                   loading: 'lazy',
+                  alt: image_alt,
                   widths: '360, 540, 720, 900, 1200',
                   class: 'skilk-blog-card__image'
               }}

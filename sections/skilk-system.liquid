@@ -2,6 +2,8 @@
 {% render 'skilk-style-settings', section: section, component: 'home-system' %}
 {%- liquid
   assign img = section.settings.product_image
+  assign duo_alt = 'skilk.brand.duo' | t
+  assign image_alt = img.alt | default: duo_alt
 -%}
 <section class="skilk-system{% if section.settings.original_photo %} skilk-system--original-photo{% endif %}" id="system" aria-label="{{ section.settings.eyebrow | escape }}">
   <div class="skilk-system__head">
@@ -25,7 +27,7 @@
       {%- elsif img -%}
         {{ img | image_url: width: 1320 | image_tag:
           widths: '480,760,1100,1320', sizes: '(max-width: 760px) 90vw, 660px',
-          class: 'skilk-system__img', alt: img.alt }}
+          class: 'skilk-system__img', alt: image_alt, loading: 'lazy' }}
       {%- else -%}
         <img class="skilk-system__img" src="{{ 'skilk-duo-original-cutout.webp' | asset_url }}" alt="The Skilk duo — Remove and Renew" width="1320" height="900" loading="lazy">
       {%- endif -%}

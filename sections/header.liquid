@@ -324,32 +324,35 @@
   customElements.define('sticky-header', StickyHeader);
 {% endjavascript %}
 
+{%- assign site_url = request.origin | append: routes.root_url -%}
+{%- assign organization_id = request.origin | append: '/#organization' -%}
+{%- assign social_settings = 'social_twitter_link,social_facebook_link,social_pinterest_link,social_instagram_link,social_tiktok_link,social_tumblr_link,social_snapchat_link,social_youtube_link,social_vimeo_link' | split: ',' -%}
 <script type="application/ld+json">
   {
-    "@context": "http://schema.org",
+    "@context": "https://schema.org",
     "@type": "Organization",
-"name": "SKILK",
-"alternateName": [
-  "Skilk Skin",
-  "SkilkSkin",
-  "SKILK Skin",
-  "Skilk Skincare"
-],
-    {% if settings.logo %}
-      "logo": {{ settings.logo | image_url: width: 500 | prepend: "https:" | json }},
+    "@id": {{ organization_id | json }},
+    "name": "SKILK",
+    "alternateName": ["Skilk Skin", "SkilkSkin", "SKILK Skin", "Skilk Skincare"],
+    {% if settings.logo != blank %}
+      {%- assign logo_url = settings.logo | image_url: width: 500 -%}
+      {%- assign logo_prefix = logo_url | slice: 0, 2 -%}
+      {%- if logo_prefix == '//' -%}
+        {%- assign logo_url = logo_url | prepend: 'https:' -%}
+      {%- endif -%}
+      "logo": {{ logo_url | json }},
     {% endif %}
     "sameAs": [
-      {{ settings.social_twitter_link | json }},
-      {{ settings.social_facebook_link | json }},
-      {{ settings.social_pinterest_link | json }},
-      {{ settings.social_instagram_link | json }},
-      {{ settings.social_tiktok_link | json }},
-      {{ settings.social_tumblr_link | json }},
-      {{ settings.social_snapchat_link | json }},
-      {{ settings.social_youtube_link | json }},
-      {{ settings.social_vimeo_link | json }}
+      {%- assign has_social_link = false -%}
+      {%- for social_setting in social_settings -%}
+        {%- if settings[social_setting] != blank -%}
+          {%- if has_social_link %},{% endif -%}
+          {{- settings[social_setting] | json -}}
+          {%- assign has_social_link = true -%}
+        {%- endif -%}
+      {%- endfor -%}
     ],
-    "url": {{ request.origin | append: page.url | json }}
+    "url": {{ request.origin | append: '/' | json }}
   }
 </script>
 
@@ -357,20 +360,17 @@
   {% assign potential_action_target = request.origin | append: routes.search_url | append: "?q={search_term_string}" %}
   <script type="application/ld+json">
     {
-      "@context": "http://schema.org",
-     "@type": "WebSite",
-"name": "SKILK",
-"alternateName": [
-  "Skilk Skin",
-  "SkilkSkin",
-  "skilkskin.com"
-],
-"potentialAction": {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "SKILK",
+      "alternateName": ["Skilk Skin", "SkilkSkin", "skilkskin.com"],
+      "publisher": { "@id": {{ organization_id | json }} },
+      "potentialAction": {
         "@type": "SearchAction",
         "target": {{ potential_action_target | json }},
         "query-input": "required name=search_term_string"
       },
-      "url": {{ request.origin | append: page.url | json }}
+      "url": {{ site_url | json }}
     }
   </script>
 {%- endif -%}

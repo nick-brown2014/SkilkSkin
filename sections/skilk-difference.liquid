@@ -17,7 +17,7 @@
           {{ section.settings.eyebrow }}
         </div>
 
-        {% if page.handle == 'the-skilk-skin-difference' %}
+        {% if request.page_type == 'page' and template.suffix == 'the-skilk-skin-difference' %}
           <h1 class="skilk-difference__title">Skincare, simplified.<br><em>Without sacrificing quality.</em></h1>
         {% else %}
           <h2 class="skilk-difference__title">Skincare, simplified.<br><em>Without sacrificing quality.</em></h2>
@@ -53,12 +53,16 @@
         <div class="skilk-difference__product-stage">
 
           {% if section.settings.product_image != blank %}
+            {%- assign duo_alt = 'skilk.brand.duo' | t -%}
+            {%- assign image_alt = section.settings.product_image.alt | default: duo_alt -%}
 
             {{
               section.settings.product_image
               | image_url: width: 1600
               | image_tag:
-                loading: 'lazy',
+                alt: image_alt,
+                loading: 'eager',
+                fetchpriority: 'high',
                 widths: '500, 700, 900, 1200, 1600',
                 sizes: '(max-width: 749px) 90vw, 45vw',
                 class: 'skilk-difference__product-image'

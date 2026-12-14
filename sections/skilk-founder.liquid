@@ -1,13 +1,14 @@
 {% render 'skilk-style-settings', section: section, component: 'home-editorial' %}
 {%- liquid
   assign img = section.settings.image | default: images['Skilk_Skin_founders_Jordan_and_Blake_Skilken.jpg']
+  assign image_alt = img.alt | default: section.settings.names | default: 'SKILK Skin founders'
 -%}
 <section class="skilk-founder skilk-founder--{{ section.settings.image_side }}" id="founders" aria-label="{{ section.settings.heading | replace: '<br>', ' ' | strip_html | escape }}">
   <div class="skilk-founder__media">
     {%- if img -%}
       {{ img | image_url: width: 1100 | image_tag:
         widths: '480,760,1100', sizes: '(max-width: 760px) 100vw, 50vw',
-        class: 'skilk-founder__img', alt: img.alt, loading: 'lazy' }}
+        class: 'skilk-founder__img', alt: image_alt, loading: 'lazy' }}
     {%- endif -%}
   </div>
 

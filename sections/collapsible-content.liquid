@@ -56,9 +56,21 @@
           {% endif %}
           <div class="grid__item">
             {%- for block in section.blocks -%}
+              {%- liquid
+                assign question = block.settings.heading | default: block.settings.page.title
+                assign faq_question = false
+                if request.page_type == 'page' and template.suffix == 'faqs-2'
+                  assign question_end = question | strip | slice: -1, 1
+                  assign answer_text = block.settings.row_content | append: block.settings.page.content | strip_html | strip
+                  if question_end == '?' and answer_text != blank
+                    assign faq_question = true
+                  endif
+                endif
+              -%}
               <div
                 class="accordion{% if section.settings.layout == 'row' %} content-container color-{{ section.settings.container_color_scheme }} gradient{% endif %}"
                 {{ block.shopify_attributes }}
+                {% if faq_question %}itemprop="mainEntity" itemscope itemtype="https://schema.org/Question"{% endif %}
               >
                 <details
                   id="Details-{{ block.id }}-{{ section.id }}"
@@ -68,8 +80,8 @@
                 >
                   <summary id="Summary-{{ block.id }}-{{ section.id }}">
                     {% render 'icon-accordion', icon: block.settings.icon %}
-                    <h3 class="accordion__title inline-richtext h4">
-                      {{ block.settings.heading | default: block.settings.page.title | escape }}
+                    <h3 class="accordion__title inline-richtext h4"{% if faq_question %} itemprop="name"{% endif %}>
+                      {{ question | escape }}
                     </h3>
                     {{- 'icon-caret.svg' | inline_asset_content -}}
                   </summary>
@@ -78,11 +90,12 @@
                     id="CollapsibleAccordion-{{ block.id }}-{{ section.id }}"
                     role="region"
                     aria-labelledby="Summary-{{ block.id }}-{{ section.id }}"
-
+                    {% if faq_question %}itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer"{% endif %}
                   >
-
+                    {%- if faq_question %}<div itemprop="text">{% endif -%}
                     {{ block.settings.row_content }}
                     {{ block.settings.page.content }}
+                    {%- if faq_question %}</div>{% endif -%}
                   </div>
                 </details>
               </div>

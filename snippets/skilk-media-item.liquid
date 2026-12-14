@@ -17,7 +17,13 @@ Renders one merchant-configured customer photo or video.
       <a class="skilk-media-ticker__link" href="{{ block.settings.link }}" aria-label="{{ block.settings.heading | default: block.settings.alt_text | default: shop.name | escape }}">
     {%- endif -%}
     {%- if block.type == 'image' -%}
-      {{ block.settings.image | image_url: width: 800 | image_tag: widths: '320,480,640,800', sizes: '(max-width: 760px) 300px, 380px', class: 'skilk-media-ticker__media', loading: 'lazy', alt: block.settings.alt_text }}
+      {%- liquid
+        assign image_alt = ''
+        unless duplicate
+          assign image_alt = block.settings.alt_text | default: block.settings.image.alt | default: block.settings.heading | default: shop.name
+        endunless
+      -%}
+      {{ block.settings.image | image_url: width: 800 | image_tag: widths: '320,480,640,800', sizes: '(max-width: 760px) 300px, 380px', class: 'skilk-media-ticker__media', loading: 'lazy', alt: image_alt }}
     {%- else -%}
       {{ block.settings.video | video_tag: image_size: '640x', loop: true, muted: true, playsinline: true, controls: true, preload: 'none', class: 'skilk-media-ticker__media' }}
     {%- endif -%}

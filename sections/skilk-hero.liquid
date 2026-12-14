@@ -3,8 +3,12 @@
 {%- liquid
   assign d = section.settings.desktop_image | default: section.settings.mobile_image | default: images['poolkoreanupdate.png']
   assign m = section.settings.mobile_image | default: d
+  assign desktop_alt = d.alt | default: shop.name
+  assign mobile_alt = m.alt | default: shop.name
   assign narrow_width = section.settings.narrow_image_width | default: 760
-  assign mobile_heading = section.settings.heading | replace: '<br>', ' ' | replace: '<br/>', ' ' | replace: '<br />', ' '
+  assign desktop_heading = section.settings.heading | default: page.title | default: shop.name | replace: '</p><p>', '<br>' | remove: '<p>' | remove: '</p>' | replace: '<br/>', '<br>' | replace: '<br />', '<br>'
+  assign desktop_heading_text = desktop_heading | replace: '<br>', ' ' | strip_html | strip
+  assign mobile_heading = desktop_heading | replace: '<br>', ' '
   assign mobile_subheading = section.settings.subheading
   assign mobile_primary_label = section.settings.cta1_label
   assign mobile_secondary_label = section.settings.cta2_label
@@ -14,17 +18,19 @@
     assign mobile_primary_label = section.settings.mobile_cta1_label | default: mobile_primary_label
     assign mobile_secondary_label = section.settings.mobile_cta2_label | default: mobile_secondary_label
   endif
+  assign mobile_heading = mobile_heading | replace: '</p><p>', '<br>' | remove: '<p>' | remove: '</p>' | replace: '<br/>', '<br>' | replace: '<br />', '<br>'
+  assign mobile_heading_text = mobile_heading | replace: '<br>', ' ' | strip_html | strip
 -%}
 <section class="skilk-hero" id="hero" data-desktop-layout="{{ section.settings.layout | default: 'overlay' }}" data-mobile-layout="{{ section.settings.mobile_layout | default: 'image-first' }}" aria-labelledby="SkilkHeroHeading-{{ section.id }}">
   <div class="skilk-hero__stage">
-    <skilk-hero-media class="skilk-hero__media" data-switch-width="{{ narrow_width }}" data-desktop-alt="{{ d.alt | escape }}" data-mobile-alt="{{ m.alt | escape }}">
+    <skilk-hero-media class="skilk-hero__media" data-switch-width="{{ narrow_width }}" data-desktop-alt="{{ desktop_alt | escape }}" data-mobile-alt="{{ mobile_alt | escape }}">
     {%- if d != blank -%}
       <picture class="skilk-hero__picture">
         <source media="(max-width: {{ narrow_width }}px)" sizes="100vw" srcset="{{ m | image_url: width: 600 }} 600w, {{ m | image_url: width: 900 }} 900w, {{ m | image_url: width: 1200 }} 1200w, {{ m | image_url: width: 1600 }} 1600w">
         <img src="{{ d | image_url: width: 1600 }}"
           srcset="{{ d | image_url: width: 800 }} 800w, {{ d | image_url: width: 1200 }} 1200w, {{ d | image_url: width: 1600 }} 1600w, {{ d | image_url: width: 2000 }} 2000w, {{ d | image_url: width: 2400 }} 2400w"
           sizes="100vw" width="{{ d.width }}" height="{{ d.height }}"
-          class="skilk-hero__img" alt="{{ d.alt | escape }}" loading="eager" fetchpriority="high">
+          class="skilk-hero__img" alt="{{ desktop_alt | escape }}" loading="eager" fetchpriority="high">
       </picture>
     {%- endif -%}
     </skilk-hero-media>
@@ -34,8 +40,12 @@
     <div class="skilk-hero__intro">
       <div class="skilk-hero__in">
         <h1 class="skilk-hero__title" id="SkilkHeroHeading-{{ section.id }}">
-          <span class="skilk-hero__desktop-copy">{{ section.settings.heading | replace: '</p><p>', '<br>' | remove: '<p>' | remove: '</p>' }}</span>
-          <span class="skilk-hero__mobile-copy">{{ mobile_heading | replace: '</p><p>', '<br>' | remove: '<p>' | remove: '</p>' }}</span>
+          {%- if desktop_heading_text == mobile_heading_text and mobile_heading == mobile_heading_text -%}
+            {{ desktop_heading | replace: '<br>', '<br class="skilk-hero__desktop-copy"> ' }}
+          {%- else -%}
+            <span class="skilk-hero__desktop-copy">{{ desktop_heading }}</span>
+            <span class="skilk-hero__mobile-copy">{{ mobile_heading }}</span>
+          {%- endif -%}
         </h1>
         {%- if section.settings.subheading != blank -%}
           <p class="skilk-hero__lead skilk-hero__desktop-copy">{{ section.settings.subheading | escape }}</p>

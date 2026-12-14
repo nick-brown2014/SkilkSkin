@@ -1,0 +1,81 @@
+{%- liquid
+  assign seo_title = page_title | default: shop.name
+  assign seo_description = page_description | strip_html | strip
+  assign noindex = false
+
+  case request.page_type
+    when 'collection'
+      assign seo_description = seo_description | default: collection.description | strip_html | strip
+      if collection.handle == 'all'
+        assign normalized_title = seo_title | strip | downcase
+        if normalized_title == 'products' or normalized_title == 'all' or normalized_title == 'all products'
+          assign seo_title = 'skilk.brand.duo' | t
+        endif
+        if seo_description == blank
+          assign seo_description = 'Shop The Complete Duo by SKILK Skin: two Korean skincare steps in one portable packet. Choose the pack that fits your routine.'
+        endif
+      elsif collection.handle == 'frontpage' and collection.all_products_count == 0
+        assign noindex = true
+      endif
+      if current_tags != blank
+        assign noindex = true
+      endif
+      for filter in collection.filters
+        if filter.active_values.size > 0 or filter.min_value.value != nil or filter.max_value.value != nil
+          assign noindex = true
+          break
+        endif
+      endfor
+    when 'page'
+      if seo_description == blank
+        case page.handle
+          when 'why-korean-skincare'
+            assign seo_description = 'Learn what sets Korean skincare apart and how SKILK Skin brings its approach to a simple two-step routine.'
+          when 'the-skilk-skin-difference'
+            assign seo_description = 'Discover how The Complete Duo combines a cleansing wipe and a hydrating serum wipe in one portable packet, made in Korea.'
+          when 'faqs-1'
+            assign seo_description = 'Find answers to common questions about SKILK Skin and The Complete Duo, including how to use it, shipping, returns, and support.'
+          when 'impact'
+            assign seo_description = 'Learn about SKILK Skin’s approach to a simpler skincare routine and discover what goes into The Complete Duo.'
+          when 'contact'
+            assign seo_description = 'Get in touch with SKILK Skin for help with orders, product questions, or other inquiries.'
+          when 'shipping'
+            assign seo_description = 'Find answers to common questions about shipping and delivery for SKILK Skin orders.'
+          when 'returns'
+            assign seo_description = 'Find information about returns and order support for SKILK Skin purchases.'
+          when 'tracking'
+            assign seo_description = 'Find order tracking information and support for your SKILK Skin purchase.'
+        endcase
+      endif
+      assign seo_description = seo_description | default: page.content
+    when 'article'
+      assign seo_description = seo_description | default: article.excerpt_or_content
+    when 'blog'
+      if blog.handle == 'news' and seo_title == 'News'
+        assign seo_title = 'SKILK Skin Journal'
+      endif
+    when 'product'
+      assign seo_description = seo_description | default: product.description
+  endcase
+
+  assign seo_description = seo_description | strip_html | newline_to_br | replace: '<br />', ' ' | strip_newlines | strip
+  if seo_description == blank
+    assign seo_description = shop.description | strip
+  endif
+  if page_description == blank
+    assign seo_description = seo_description | truncatewords: 28 | truncate: 165
+  endif
+-%}
+<title>
+  {{- seo_title | escape -}}
+  {%- if current_tags != blank %} &ndash; tagged &quot;{{ current_tags | join: ', ' | escape }}&quot;{% endif -%}
+  {%- if current_page > 1 %} &ndash; Page {{ current_page }}{% endif -%}
+  {%- unless seo_title contains shop.name %} &ndash; {{ shop.name | escape }}{% endunless -%}
+</title>
+{%- if seo_description != blank %}
+  <meta name="description" content="{{ seo_description | escape }}">
+{%- endif %}
+{%- if noindex %}
+  <meta name="robots" content="noindex,follow">
+{%- endif %}
+{% render 'meta-tags', seo_title: seo_title, seo_description: seo_description %}

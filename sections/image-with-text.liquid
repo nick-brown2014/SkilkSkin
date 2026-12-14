@@ -1,5 +1,7 @@
 {% render 'skilk-style-settings', section: section, component: 'pages-image-text' %}
 {%- liquid
+  assign heading_block = section.blocks | where: 'type', 'heading' | first
+  assign image_alt = section.settings.image.alt | default: heading_block.settings.heading | strip_html | default: page.title | default: shop.name
   assign editorial_photo = section.settings.editorial_photo | default: 'selected'
   assign editorial_image = false
   if editorial_photo == 'factory'
@@ -51,7 +53,7 @@
               {{
                 section.settings.image
                 | image_url: width: 1500
-                | image_tag: sizes: sizes, widths: widths, fetchpriority: fetch_priority
+                | image_tag: sizes: sizes, widths: widths, fetchpriority: fetch_priority, alt: image_alt
               }}
             {%- else -%}
               {{ 'detailed-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
