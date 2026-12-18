@@ -1,3 +1,22 @@
+{%- liquid
+  assign bf_bar_now = 'now' | date: '%s' | plus: 0
+  assign bf_bar_pct = '35%'
+  assign bf_bar_name = 'BLACK FRIDAY'
+  if bf_bar_now >= 1796014800 and bf_bar_now <= 1796101199
+    assign bf_bar_pct = '40%'
+    assign bf_bar_name = 'CYBER MONDAY'
+  endif
+-%}
+{%- liquid
+  assign skb_start = settings.sk_b2g1_starts | date: "%s" | plus: 0
+  assign skb_now = "now" | date: "%s" | plus: 0
+  assign skb_hide = false
+  if skb_now < skb_start
+    assign skb_hide = true
+  endif
+-%}
+{%- unless skb_hide -%}
+<div class="sk-promo-bar-wrap" data-start="{{ skb_start }}"><script>(function(){var w=document.currentScript.parentNode;if(Date.now()/1000<+w.dataset.start)w.style.display="none";})()</script>
 {{ 'component-slideshow.css' | asset_url | stylesheet_tag }}
 {{ 'component-slider.css' | asset_url | stylesheet_tag }}
 
@@ -41,7 +60,7 @@
             >
           {%- endif -%}
           <p class="announcement-bar__message h5">
-<span class="banner-promo">{{ section.blocks.first.settings.text | escape | replace: 'AT CHECKOUT', '<span class="banner-light">AT CHECKOUT</span>' }}</span>            {%- if section.blocks.first.settings.link != blank -%}
+<span class="banner-promo">{{ section.blocks.first.settings.text | escape | replace: '35%', bf_bar_pct | replace: 'BLACK FRIDAY', bf_bar_name | replace: 'AT CHECKOUT', '<span class="banner-light">AT CHECKOUT</span>' | replace: 'Add 3 to cart, auto-applied', '<span class="banner-light">Add 3 to cart, auto-applied</span>' }}</span>            {%- if section.blocks.first.settings.link != blank -%}
               {{- 'icon-arrow.svg' | inline_asset_content -}}
             {%- endif -%}
           </p>
@@ -101,7 +120,7 @@
                       >
                     {%- endif -%}
                     <p class="announcement-bar__message h5">
-<span class="banner-promo">{{ block.settings.text | escape | replace: 'AT CHECKOUT', '<span class="banner-light">AT CHECKOUT</span>' }}</span>                      {%- if block.settings.link != blank -%}
+<span class="banner-promo">{{ block.settings.text | escape | replace: '35%', bf_bar_pct | replace: 'BLACK FRIDAY', bf_bar_name | replace: 'AT CHECKOUT', '<span class="banner-light">AT CHECKOUT</span>' | replace: 'Add 3 to cart, auto-applied', '<span class="banner-light">Add 3 to cart, auto-applied</span>' }}</span>                      {%- if block.settings.link != blank -%}
                         {{- 'icon-arrow.svg' | inline_asset_content -}}
                       {%- endif -%}
                     </p>
@@ -211,6 +230,8 @@
   color: #FFFFFF !important;
 }
 {% endstyle %}
+</div>
+{%- endunless -%}
 {% schema %}
 {
   "name": "t:sections.announcement-bar.name",

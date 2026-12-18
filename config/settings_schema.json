@@ -1501,5 +1501,64 @@
         "info": "Section icons replay briefly while visible. Navigation icons respond to hover, focus and opening. Reduced-motion preferences are always respected."
       }
     ]
+  },
+  {
+    "name": "Buy 2 Get 1 promo",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "sk_b2g1_enabled",
+        "label": "Show Buy 2 Get 1 progress bar in the cart",
+        "default": false,
+        "info": "Turn on only while the Buy 2 Get 1 Free discount is active in Shopify Discounts."
+      },
+      {
+        "type": "text",
+        "id": "sk_b2g1_starts",
+        "label": "Start date and time",
+        "info": "The bar stays hidden until this time. Format: 2026-12-03T06:00:00-05:00. Leave blank to show right away."
+      },
+      {
+        "type": "product",
+        "id": "sk_b2g1_product",
+        "label": "Promo product"
+      },
+      {
+        "type": "color",
+        "id": "sk_b2g1_color",
+        "label": "Bar color",
+        "default": "#0A268E"
+      },
+      {
+        "type": "text",
+        "id": "sk_b2g1_msg_start",
+        "label": "Message with no promo packs in cart",
+        "default": "Buy 2 7-Packs, get your 3rd FREE + free shipping"
+      },
+      {
+        "type": "text",
+        "id": "sk_b2g1_msg_one",
+        "label": "Message with 1 pack",
+        "default": "Add 1 more 7-Pack: your 3rd is FREE + free shipping"
+      },
+      {
+        "type": "text",
+        "id": "sk_b2g1_msg_two",
+        "label": "Message with 2 packs",
+        "default": "Your 3rd 7-Pack is FREE + free shipping. Add it now!"
+      },
+      {
+        "type": "text",
+        "id": "sk_b2g1_button",
+        "label": "Add free pack button",
+        "default": "Add my free 7-Pack"
+      },
+      {
+        "type": "text",
+        "id": "sk_b2g1_msg_done",
+        "label": "Message when unlocked",
+        "default": "You unlocked a FREE 7-Pack + free shipping!"
+      }
+    ]
   }
 ]
