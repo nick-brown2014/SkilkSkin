@@ -18,11 +18,12 @@
         assign hover_key = 'hover_text_' | append: i
         assign photo = section.settings[image_key]
         assign caption = section.settings[caption_key]
+        assign image_alt = photo.alt | default: caption | strip_html | default: product.title
         assign benefit = section.settings[hover_key]
       %}
       {% if photo != blank or caption != blank %}
         <article class="skilk-ingredients__card">
-          {% if photo != blank %}{{ photo | image_url: width: 600 | image_tag: widths: '200,400,600', sizes: '(max-width: 760px) 45vw, 240px', loading: 'lazy', class: 'skilk-ingredients__image' }}{% endif %}
+          {% if photo != blank %}{{ photo | image_url: width: 600 | image_tag: widths: '200,400,600', sizes: '(max-width: 760px) 45vw, 240px', loading: 'lazy', class: 'skilk-ingredients__image', alt: image_alt }}{% endif %}
           {% if benefit != blank %}
             <details><summary><div class="skilk-ingredients__caption">{{ caption }}</div><span aria-hidden="true">+</span></summary><div class="skilk-ingredients__benefit">{{ benefit }}</div></details>
           {% else %}<h3>{{ caption }}</h3>{% endif %}
@@ -54,6 +55,7 @@
         assign photo = section.settings[image_key]
         assign hover_text = section.settings[hover_key]
         assign caption = section.settings[caption_key]
+        assign image_alt = photo.alt | default: caption | strip_html | default: product.title
       %}
 
       <div class="ai-photo-gallery__item">
@@ -61,7 +63,7 @@
           {% if photo %}
             <img
               src="{{ photo | image_url: width: 600 }}"
-              alt="{{ photo.alt | escape }}"
+              alt="{{ image_alt | escape }}"
               loading="lazy"
               width="{{ photo.width }}"
               height="{{ photo.height }}"

@@ -69,6 +69,10 @@ class="product__media-list contains-media grid grid--peek list-unstyled slider s
         {% endif %}
 
 {%- for media in product.media -%}
+  {%- assign lazy_load = true -%}
+  {%- if forloop.first -%}
+    {%- assign lazy_load = false -%}
+  {%- endif -%}
 
   <li
     id="Slide-{{ section.id }}-{{ media.id }}"
@@ -78,6 +82,7 @@ class="product__media-list contains-media grid grid--peek list-unstyled slider s
 
     {% render 'product-thumbnail',
       media: media,
+      product_title: product.title,
       media_count: media_count,
       position: forloop.index,
       desktop_layout: section.settings.gallery_layout,
@@ -88,7 +93,7 @@ class="product__media-list contains-media grid grid--peek list-unstyled slider s
       media_width: media_width,
       media_fit: section.settings.media_fit,
       constrain_to_viewport: section.settings.constrain_to_viewport,
-      lazy_load: false
+      lazy_load: lazy_load
     %}
 
   </li>

@@ -5,6 +5,10 @@
 {%- liquid
   assign full_width = '100vw'
   assign widths = '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840'
+  assign heading_block = section.blocks | where: 'type', 'heading' | first
+  assign banner_alt = heading_block.settings.heading | strip_html | default: page.title | default: shop.name
+  assign image_alt = section.settings.image.alt | default: banner_alt
+  assign image_2_alt = section.settings.image_2.alt | default: banner_alt
 
   if section.settings.image_behavior == 'ambient'
     assign half_width = '60vw'
@@ -50,6 +54,7 @@
           width: section.settings.image.width,
           height: image_height,
           class: image_class,
+          alt: image_alt,
           sizes: sizes,
           widths: widths,
           fetchpriority: fetch_priority
@@ -82,6 +87,7 @@
           width: section.settings.image_2.width,
           height: image_height_2,
           class: image_class_2,
+          alt: image_2_alt,
           sizes: sizes,
           widths: widths,
           fetchpriority: fetch_priority

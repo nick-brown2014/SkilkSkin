@@ -1,9 +1,18 @@
 {% doc %}
 Keeps shopping navigation focused on the Complete Duo's pack choices.
 @param {string} url - Existing merchant-configured navigation URL.
+@param {boolean} [preserve_collection] - Keep links to the all-products collection unchanged.
 {%- enddoc -%}
-{%- if url contains '/collections/all' -%}
+{%- liquid
+  assign link_path = url | remove_first: request.origin
+  assign legacy_path = routes.root_url | append: '/products/the-complete-duo' | replace: '//', '/'
+  assign legacy_query = legacy_path | append: '?scroll=key-ingredients'
+  assign legacy_anchor = legacy_path | append: '#key-ingredients'
+-%}
+{%- if link_path == legacy_query or link_path == legacy_anchor or link_path == '/products/the-complete-duo?scroll=key-ingredients' or link_path == '/products/the-complete-duo#key-ingredients' -%}
+  {{- routes.root_url | append: '/products/the-complete-duo-7-pack#key-ingredients' | replace: '//', '/' -}}
+{%- elsif url contains '/collections/all' and preserve_collection != true -%}
   {{- routes.root_url -}}#choose
 {%- else -%}
-  {{- url -}}
+  {{- url | escape -}}
 {%- endif -%}

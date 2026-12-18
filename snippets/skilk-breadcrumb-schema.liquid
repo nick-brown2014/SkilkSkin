@@ -1,0 +1,41 @@
+{%- liquid
+  case request.page_type
+    when 'article'
+      assign crumb_name = article.title
+      assign parent_name = blog.title
+      if blog.handle == 'news' and blog.title == 'News'
+        assign parent_name = 'SKILK Skin Journal'
+      endif
+      assign parent_url = request.origin | append: blog.url
+    when 'blog'
+      assign crumb_name = blog.title
+      if blog.handle == 'news' and blog.title == 'News'
+        assign crumb_name = 'SKILK Skin Journal'
+      endif
+    when 'collection'
+      assign crumb_name = collection.title
+      if collection.handle == 'all'
+        assign crumb_name = 'skilk.brand.duo' | t
+      endif
+    when 'product'
+      assign crumb_name = product.title
+    when 'page'
+      assign crumb_name = page.title
+  endcase
+  assign home_url = request.origin | append: routes.root_url
+-%}
+{%- if crumb_name != blank %}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": {{ shop.name | json }}, "item": {{ home_url | json }} },
+        {%- if parent_url != blank %}
+          { "@type": "ListItem", "position": 2, "name": {{ parent_name | json }}, "item": {{ parent_url | json }} },
+        {%- endif %}
+        { "@type": "ListItem", "position": {% if parent_url != blank %}3{% else %}2{% endif %}, "name": {{ crumb_name | json }}, "item": {{ canonical_url | json }} }
+      ]
+    }
+  </script>
+{%- endif %}

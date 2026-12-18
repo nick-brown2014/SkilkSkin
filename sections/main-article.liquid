@@ -1,6 +1,7 @@
 {% render 'skilk-style-settings', section: section, component: 'pages-article' %}
 {{ 'section-blog-post.css' | asset_url | stylesheet_tag }}
 
+{%- assign article_title_block = section.blocks | where: 'type', 'title' | first -%}
 <article class="article-template">
   {%- for block in section.blocks -%}
     {%- case block.type -%}
@@ -33,7 +34,7 @@
                 fetchpriority="high"
                 width="{{ article.image.width }}"
                 height="{{ article.image.height }}"
-                alt="{{ article.image.alt | escape }}"
+                alt="{{ article.image.alt | default: article.title | escape }}"
               >
             </div>
           </div>
@@ -66,7 +67,11 @@
           class="article-template__content page-width page-width--narrow rte{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
           {{ block.shopify_attributes }}
         >
-          {{ article.content }}
+          {%- if article_title_block -%}
+            {{ article.content | replace: '<h1>', '<h2>' | replace: '<h1 ', '<h2 ' | replace: '</h1>', '</h2>' }}
+          {%- else -%}
+            {{ article.content }}
+          {%- endif -%}
         </div>
 
       {%- when 'share' -%}
@@ -286,9 +291,7 @@
   {%- endif -%}
 </article>
 
-<script type="application/ld+json">
-  {{ article | structured_data }}
-</script>
+{% render 'skilk-structured-data', resource: article %}
 
 {% schema %}
 {

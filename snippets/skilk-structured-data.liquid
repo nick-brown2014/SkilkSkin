@@ -1,0 +1,7 @@
+{%- capture relative_id_prefix -%}"@id":"\/{%- endcapture -%}
+{%- assign json_origin = request.origin | json | remove_first: '"' | remove_last: '"' -%}
+{%- capture absolute_id_prefix -%}"@id":"{{ json_origin }}\/{%- endcapture -%}
+{%- capture absolute_unescaped_id_prefix -%}"@id":"{{ json_origin }}/{%- endcapture -%}
+<script type="application/ld+json">
+  {{ resource | structured_data | replace: relative_id_prefix, absolute_id_prefix | replace: '"@id":"/', absolute_unescaped_id_prefix }}
+</script>

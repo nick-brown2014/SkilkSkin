@@ -3,6 +3,7 @@
 
   Accepts:
   - media: {Object} Product Media object
+  - product_title: {String} Title used when no media alt text is available
   - loop: {Boolean} Enable video looping (optional)
   - variant_image: {Boolean} Whether or not media is associated with a variant
 
@@ -14,6 +15,7 @@
   %}
 {% endcomment %}
 
+{%- assign image_alt = media.alt | default: media.preview_image.alt | default: product_title -%}
 {%- if media.media_type == 'image' -%}
   <img
     class="global-media-settings global-media-settings--no-shadow{% if variant_image %} product__media-item--variant{% endif %}"
@@ -30,7 +32,7 @@
     "
     sizes="(min-width: 750px) calc(100vw - 22rem), 1100px"
     src="{{ media.preview_image | image_url: width: 1445 }}"
-    alt="{{ media.alt | escape }}"
+    alt="{{ image_alt | escape }}"
     loading="lazy"
     width="1100"
     height="{{ 1100 | divided_by: media.preview_image.aspect_ratio | ceil }}"
@@ -71,7 +73,7 @@
       loading="lazy"
       width="576"
       height="{{ 576 | divided_by: media.preview_image.aspect_ratio }}"
-      alt="{{ media.preview_image.alt | escape }}"
+      alt="{{ image_alt | escape }}"
     >
   </button>
   <template>
