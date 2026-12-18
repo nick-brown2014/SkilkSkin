@@ -1,0 +1,208 @@
+{%- comment -%}
+  Buy 2 Get 1 bar pinned to the bottom of the screen.
+  Turn on in Theme settings > Buy 2 Get 1 promo, only while the discount is active.
+  When the cart reaches 2 (or 5, 8...) 7-Packs, the free 3rd one is added automatically.
+  If the shopper removes the free one, it is not re-added; a button offers it instead.
+  Optional param: preview_qty (number) to preview a state in the editor or a screenshot.
+{%- endcomment -%}
+{%- liquid
+  assign show = settings.sk_b2g1_enabled
+  if preview_qty != blank
+    assign show = true
+  endif
+  assign promo = settings.sk_b2g1_product
+  assign not_yet = false
+  if settings.sk_b2g1_starts != blank and preview_qty == blank
+    assign start_ts = settings.sk_b2g1_starts | date: "%s" | plus: 0
+    assign now_ts = "now" | date: "%s" | plus: 0
+    if now_ts < start_ts
+      assign not_yet = true
+    endif
+  endif
+  if promo == blank
+    assign show = false
+  endif
+  assign qty = 0
+  for item in cart.items
+    if item.product_id == promo.id
+      assign qty = qty | plus: item.quantity
+    endif
+  endfor
+  if preview_qty != blank
+    assign qty = preview_qty
+  endif
+-%}
+{%- if show -%}
+  <skilk-b2g1-dock
+    class="sk-dock"
+    style="--sk-dock: {{ settings.sk_b2g1_color | default: '#0A268E' }};"
+    data-product-id="{{ promo.id }}"
+    data-variant-id="{{ promo.selected_or_first_available_variant.id }}"
+    data-qty="{{ qty }}"
+    data-preview="{% if preview_qty != blank %}true{% endif %}"
+    data-start="{{ settings.sk_b2g1_starts | escape }}"
+    {% if not_yet %}hidden{% endif %}
+    data-msg-start="{{ settings.sk_b2g1_msg_start | escape }}"
+    data-msg-one="Add 1 more 7-Pack and your 3rd is added FREE + free shipping"
+    data-msg-two="{{ settings.sk_b2g1_msg_two | escape }}"
+    data-msg-done="Your FREE 7-Pack is in your cart + free shipping!"
+  >
+    <div class="sk-dock__inner">
+      <div class="sk-dock__row">
+        <p class="sk-dock__title" aria-live="polite">{{ settings.sk_b2g1_msg_start }}</p>
+        <button type="button" class="sk-dock__close" aria-label="Hide Buy 2 Get 1 bar" data-close>
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>
+        </button>
+      </div>
+      <div class="sk-dock__track" role="progressbar" aria-label="Buy 2 get 1 free progress" aria-valuemin="0" aria-valuemax="2" aria-valuenow="0">
+        <span class="sk-dock__fill" data-fill></span>
+        <span class="sk-dock__tick" aria-hidden="true"></span>
+        <span class="sk-dock__gift" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.5 9h19v-3h-19z"/><path d="M12 6v14.5"/><path d="M12 6c-1.2-2.6-4.6-3.6-5.4-1.6C6 6 9.5 6 12 6zM12 6c1.2-2.6 4.6-3.6 5.4-1.6C18 6 14.5 6 12 6z"/></svg>
+        </span>
+      </div>
+      <div class="sk-dock__labels" aria-hidden="true"><span>1st 7-Pack</span><span>2nd 7-Pack</span><span>3rd FREE</span></div>
+      <div class="sk-dock__action" data-action>
+        <a class="sk-dock__btn" data-shop href="{{ promo.url }}">Shop 7-Packs</a>
+        <button type="button" class="sk-dock__btn" data-add hidden>{{ settings.sk_b2g1_button }}</button>
+      </div>
+    </div>
+  </skilk-b2g1-dock>
+  <style>
+    .sk-dock{position:fixed;left:0;right:0;bottom:0;z-index:98;display:block;color:#fff;font-family:var(--font-sans, inherit)}
+    .sk-dock[hidden]{display:none}
+    .sk-dock__inner{max-width:640px;margin:0 auto;padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:var(--sk-dock);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(0,8,48,.25);border:1px solid rgba(255,255,255,.22);border-bottom:0}
+    @media (min-width:750px){.sk-dock__inner{margin-bottom:16px;border-radius:22px;padding-bottom:16px}}
+    .sk-dock__row{display:flex;align-items:center;gap:12px}
+    .sk-dock__title{flex:1;margin:0;font:400 17px/1.25 var(--font-display, inherit);letter-spacing:.01em}
+    .sk-dock__close{display:grid;place-items:center;width:32px;height:32px;margin-right:-6px;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer}
+    .sk-dock__close:hover{background:rgba(255,255,255,.12)}
+    .sk-dock__track{position:relative;display:block;height:8px;margin:16px 22px 0 0;border-radius:99px;background:rgba(255,255,255,.28)}
+    .sk-dock__fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:#fff;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+    .sk-dock__tick{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--sk-dock)}
+    .sk-dock__gift{position:absolute;right:-22px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--sk-dock);border:1.5px solid rgba(255,255,255,.55);color:#fff;transition:background-color .35s,color .35s,transform .35s}
+    .sk-dock.is-full .sk-dock__gift{background:#fff;color:var(--sk-dock);border-color:#fff;transform:translateY(-50%) scale(1.12)}
+    .sk-dock__labels{display:flex;margin:10px 0 0 0;padding-right:0;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+    .sk-dock__labels span:nth-child(1){width:calc(50% - 11px)}.sk-dock__labels span:nth-child(2){flex:1}.sk-dock__labels span:nth-child(3){text-align:right}
+    .sk-dock__action{display:flex;justify-content:flex-start;margin-top:14px}
+    .sk-dock__action[hidden]{display:none}
+    .sk-dock__btn{display:inline-flex;align-items:center;min-height:38px;padding:0 18px;border:0;border-radius:99px;background:#fff;color:var(--sk-dock);font:600 12px/1 var(--font-sans, inherit);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;cursor:pointer}
+    .sk-dock__btn[hidden]{display:none}
+    .sk-dock__btn:focus-visible,.sk-dock__close:focus-visible{outline:2px solid #fff;outline-offset:2px}
+    body:has(.sk-dock:not([hidden])){padding-bottom:150px}
+    body:has(.sk-dock:not([hidden])) .skilk-buybar{display:none !important}
+    @media (prefers-reduced-motion:reduce){.sk-dock__fill,.sk-dock__gift{transition:none}}
+  </style>
+  <script>
+    const skDefineDock = () => { if (!customElements.get('skilk-b2g1-dock')) {
+      customElements.define('skilk-b2g1-dock', class extends HTMLElement {
+        connectedCallback() {
+          this.productId = Number(this.dataset.productId);
+          this.variantId = Number(this.dataset.variantId);
+          this.preview = this.dataset.preview === 'true';
+          this.busy = false;
+          const start = Date.parse(this.dataset.start || '');
+          this.live = this.preview || !start || Date.now() >= start;
+          if (!this.live) {
+            this.hidden = true;
+            const wait = start - Date.now();
+            if (wait < 86400000) setTimeout(() => { this.live = true; this.hidden = this.dismissed(); this.refresh(); }, wait + 1000);
+          } else if (!this.preview) {
+            this.hidden = this.dismissed();
+          }
+          this.querySelector('[data-close]').addEventListener('click', () => {
+            this.hidden = true;
+            try { sessionStorage.setItem('skB2g1Hidden', '1'); } catch (e) {}
+          });
+          this.querySelector('[data-add]').addEventListener('click', () => this.addFree(true));
+          this.render(Number(this.dataset.qty) || 0, false);
+          if (typeof subscribe === 'function' && typeof PUB_SUB_EVENTS !== 'undefined') {
+            this.unsub = subscribe(PUB_SUB_EVENTS.cartUpdate, (e) => { if (!e || e.source !== 'skilk-b2g1') this.refresh(); });
+          }
+          document.addEventListener('cart:updated', () => this.refresh());
+          if (!this.preview) this.refresh();
+        }
+        disconnectedCallback() { if (this.unsub) this.unsub(); }
+        dismissed() { try { return sessionStorage.getItem('skB2g1Hidden') === '1'; } catch (e) { return false; } }
+        lastQty(v) {
+          try {
+            if (v === undefined) return Number(sessionStorage.getItem('skB2g1Last') || 0);
+            sessionStorage.setItem('skB2g1Last', String(v));
+          } catch (e) { return 0; }
+        }
+        refresh() {
+          if (this.preview) return;
+          fetch((window.routes && window.routes.cart_url ? window.routes.cart_url : '/cart') + '.js', { cache: 'no-store' })
+            .then((r) => r.json())
+            .then((cart) => {
+              const qty = cart.items.filter((i) => i.product_id === this.productId).reduce((n, i) => n + i.quantity, 0);
+              const prev = this.lastQty();
+              this.lastQty(qty);
+              const removedFree = qty < prev;
+              if (this.live && qty % 3 === 2 && !removedFree && !this.busy && !this.failed) {
+                this.render(qty, true);
+                this.addFree(false);
+              } else {
+                this.render(qty, false);
+              }
+            })
+            .catch(() => {});
+        }
+        render(qty, adding) {
+          const step = qty % 3;
+          const free = Math.floor(qty / 3);
+          const full = adding || (free > 0 && step === 0);
+          const d = this.dataset;
+          let msg = d.msgStart;
+          let fill = 0;
+          if (step === 1) { msg = d.msgOne; fill = 50; }
+          if (step === 2) { msg = d.msgTwo; fill = 100; }
+          if (full) { fill = 100; msg = adding ? 'Adding your FREE 7-Pack…' : (free > 1 ? 'You unlocked ' + free + ' FREE 7-Packs + free shipping!' : d.msgDone); }
+          this.querySelector('.sk-dock__title').textContent = msg;
+          this.querySelector('[data-fill]').style.width = fill + '%';
+          this.classList.toggle('is-full', full);
+          this.querySelector('.sk-dock__track').setAttribute('aria-valuenow', fill === 100 ? 2 : fill === 50 ? 1 : 0);
+          const showAdd = step === 2 && !adding;
+          this.querySelector('[data-add]').hidden = !showAdd;
+          this.querySelector('[data-shop]').hidden = qty !== 0;
+          this.querySelector('[data-action]').hidden = !(showAdd || qty === 0);
+        }
+        addFree(manual) {
+          if (this.busy) return;
+          this.busy = true;
+          const btn = this.querySelector('[data-add]');
+          btn.disabled = true;
+          const onCart = /\/cart\/?$/.test(window.location.pathname);
+          const body = { items: [{ id: this.variantId, quantity: 1 }], sections: ['cart-icon-bubble'], sections_url: window.location.pathname };
+          fetch((window.routes && window.routes.cart_add_url ? window.routes.cart_add_url : '/cart/add') + '.js', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(body),
+          })
+            .then((r) => r.json())
+            .then((res) => {
+              if (res.status) throw new Error(res.description || 'add failed');
+              this.lastQty(this.lastQty() + 1);
+              if (onCart) { window.location.reload(); return; }
+              const bubble = document.getElementById('cart-icon-bubble');
+              if (bubble && res.sections && res.sections['cart-icon-bubble']) {
+                const doc = new DOMParser().parseFromString(res.sections['cart-icon-bubble'], 'text/html');
+                const fresh = doc.querySelector('.shopify-section');
+                if (fresh) bubble.innerHTML = fresh.innerHTML;
+              }
+              const drawer = document.querySelector('cart-drawer');
+              if (drawer && typeof drawer.getSectionsToRender === 'function') { window.location.reload(); return; }
+              if (typeof publish === 'function' && typeof PUB_SUB_EVENTS !== 'undefined') {
+                publish(PUB_SUB_EVENTS.cartUpdate, { source: 'skilk-b2g1', productVariantId: this.variantId });
+              }
+              this.busy = false;
+              this.refresh();
+            })
+            .catch(() => { this.busy = false; this.failed = true; this.refresh(); })
+            .finally(() => { btn.disabled = false; });
+        }
+      });
+    } };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', skDefineDock); else skDefineDock();
+  </script>
+{%- endif -%}
